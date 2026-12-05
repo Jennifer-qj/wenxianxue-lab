@@ -19,6 +19,5 @@ export default function PublicStats() {
     <h2>档案与访问</h2>
     {stats?<><dl><div><dt>现存云档案</dt><dd>{stats.archives.toLocaleString("zh-CN")} <small>份</small></dd><small>已创建且未删除的学习档案</small></div><div><dt>页面访问</dt><dd>{stats.views.toLocaleString("zh-CN")} <small>次</small></dd><small>成功送达的浏览计数</small></div></dl><p>历史统计起始：{stats.since}，2026-12-06 起由手动允许改为自动尝试计数，旧记录保留。访问次数和档案数都不是独立用户人数。</p></>:<p role="status">{message}</p>}
     <p>打开或刷新页面时，浏览器会尝试发送一次无正文的计数请求；只累计次数，不发送札记、页面路径或设备标识。不使用统计 Cookie。</p>
-    <details><summary>查看界面示例（非实时数据）</summary><p>示例：云档案 22 份、页面访问 134 次。示例不计入上方统计。</p></details>
   </section>;
 }
