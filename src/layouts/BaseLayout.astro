@@ -92,7 +92,9 @@ const structuredData = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <script>
       import { startCloudAutoSync } from "../lib/cloudArchive";
+      import { countPageView } from "../lib/publicVisits";
       startCloudAutoSync();
+      void countPageView();
     </script>
     <title>{fullTitle}</title>
   </head>

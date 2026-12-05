@@ -9,6 +9,7 @@ type ClassItem = { label: string; zone: string };
 type WrongItem = { id: string; chapter: number; type: string; prompt: string; explanation: string; attempts: number; updatedAt: string };
 export type Quiz = {
   id: string; chapter: number; type: string; prompt: string; explanation: string;
+  variant_of?: string;
   options?: string[]; answer?: number | boolean | number[]; answers?: Array<number | string>;
   pairs?: Pair[]; items?: Array<string | ClassItem>; zones?: string[];
   evidence_ids?: string[]; answer_ids?: string[]; rubric?: string[];

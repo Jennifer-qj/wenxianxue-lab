@@ -19,6 +19,13 @@ class MemoryStorage implements StorageLike {
 }
 
 describe("本地学习档案", () => {
+  it("保存 500 道以上的答题记录和错题，不截断题库后半段", () => {
+    const progress=Object.fromEntries(Array.from({length:565},(_,i)=>[`quiz-${i}`,{completed:true,score:1,total:1}]));
+    const wrongBook=Object.fromEntries(Array.from({length:520},(_,i)=>[`quiz-${i}`,{attempts:1}]));
+    const {payload}=parseLearningArchive(JSON.stringify({version:5,progress,wrongBook}));
+    expect(Object.keys(payload.progress)).toHaveLength(565);
+    expect(Object.keys(payload.wrongBook)).toHaveLength(520);
+  });
   it("损坏 JSON 不会让页面崩溃", () => {
     const storage = new MemoryStorage();
     storage.data.set("broken", "{");

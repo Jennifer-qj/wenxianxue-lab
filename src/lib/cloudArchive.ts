@@ -133,14 +133,6 @@ export function startCloudAutoSync(): () => void {
   };
   window.addEventListener("wxlab-storage-updated",schedule);
   window.addEventListener("online",schedule);
-  let counted=false;
-  const countVisit=()=>{
-    if(counted||navigator.doNotTrack==="1"||readLocalJson<boolean>("wxlab-visit-consent",false)!==true)return;
-    counted=true;
-    void fetch(`${API_URL}/v1/visit`,{method:"POST",signal:AbortSignal.timeout(8000)}).catch(()=>{});
-  };
-  window.addEventListener("wxlab-visit-consent-changed",countVisit);
-  countVisit();
   schedule();
-  return ()=>{window.clearTimeout(timer);window.removeEventListener("wxlab-storage-updated",schedule);window.removeEventListener("online",schedule);window.removeEventListener("wxlab-visit-consent-changed",countVisit);};
+  return ()=>{window.clearTimeout(timer);window.removeEventListener("wxlab-storage-updated",schedule);window.removeEventListener("online",schedule);};
 }

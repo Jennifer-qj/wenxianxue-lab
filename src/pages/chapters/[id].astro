@@ -30,7 +30,7 @@ const quizEntries = await getCollection("quiz");
 const deepDiveEntries = await getCollection("deepdives");
 const chapterUnits = outlineEntries.flatMap((entry) => entry.data.items).filter((unit) => unit.chapter === chapterIndex + 1);
 const structuredConcepts = conceptEntries.flatMap((entry) => entry.data.items).filter((concept) => concept.chapter_ids.includes(chapterId));
-const structuredQuizzes = quizEntries.flatMap((entry) => entry.data.items).filter((quiz) => quiz.chapter === chapterIndex + 1);
+const structuredQuizzes = quizEntries.flatMap((entry) => entry.data.items).filter((quiz) => !quiz.variant_of && quiz.chapter === chapterIndex + 1);
 const deepDive = deepDiveEntries.flatMap((entry) => entry.data.items).find((study) => study.chapter === chapterIndex + 1);
 const statusLabels = { not_started: "未开始", drafting: "整理中", pending_review: "待复核", reviewed: "已复核", verified: "已核验" } as const;
 ---

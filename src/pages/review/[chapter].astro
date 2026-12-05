@@ -5,6 +5,7 @@ import { getCollection } from "astro:content";
 import { chapters } from "../../data/site";
 import { EDITION } from "../../consts";
 import { transcriptNotes } from "../../data/transcriptNotes";
+import { unitRechecks } from "../../data/unitRechecks";
 
 export async function getStaticPaths() {
   return chapters.map((chapter) => ({ params: { chapter: chapter.id }, props: { chapter } }));
@@ -19,6 +20,10 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 const edition = packet?.edition ?? `${EDITION.author}《${EDITION.book}》，${EDITION.publisher}${EDITION.year}年版`;
 const sourceNote = packet?.note ?? "本章尚未建立专门复核提示；工作台会提供统一检查框架，所有结论仍须回到纸本。";
 const recheck = transcriptNotes[chapterNumber - 2];
+const refreshedPacket = (packet?.items ?? []).map(record=>{
+  const finding=unitRechecks[record.unit_id];
+  return finding?{...record,evidence_note:`${record.evidence_note ?? ""} 本轮复查：面对${finding.material}，先${finding.check}。${finding.claim}。${finding.limit}。`}:record;
+});
 ---
 
 <BaseLayout title={`第${chapterNumber}章纸本复核工作台`} description={`${chapter.title}逐条纸本核验、证据记录与共校提交界面`} active="about">
@@ -28,7 +33,7 @@ const recheck = transcriptNotes[chapterNumber - 2];
       <p class="eyebrow">文字稿抽查 · 不计作纸本核验</p><h2>{recheck.point}</h2><p>{recheck.finding}</p>
       <p>定位：私有文字稿第 {recheck.part} 段，第 {recheck.lines} 行；行号不是原书页码。</p>
     </aside>}
-    <ReviewWorkspace chapter={chapterNumber} chapterTitle={chapter.title} edition={edition} sourceNote={sourceNote} units={units} packet={packet?.items ?? []} baseUrl={base} client:load />
+    <ReviewWorkspace chapter={chapterNumber} chapterTitle={chapter.title} edition={edition} sourceNote={sourceNote} units={units} packet={refreshedPacket} baseUrl={base} client:load />
   </div>
 </BaseLayout>
 

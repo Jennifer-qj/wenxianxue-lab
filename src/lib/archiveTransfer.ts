@@ -76,8 +76,8 @@ export function parseLearningArchive(text: string): { payload: LearningArchivePa
     payload: {
       version: ARCHIVE_VERSION,
       exportedAt: typeof raw.exportedAt === "string" ? raw.exportedAt : new Date(0).toISOString(),
-      progress: cleanRecord(raw.progress),
-      wrongBook: cleanRecord(raw.wrongBook),
+      progress: cleanRecord(raw.progress, 1000),
+      wrongBook: cleanRecord(raw.wrongBook, 1000),
       deepdives,
       library: originalVersion >= 2 ? cleanLibrary(raw.library) : emptyLibrary(),
       chapterJourneys: originalVersion >= 3 ? cleanRecord(raw.chapterJourneys, 100) : {},

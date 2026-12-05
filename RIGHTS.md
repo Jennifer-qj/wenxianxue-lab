@@ -20,6 +20,8 @@
 
 古籍图解只节选下列数字书影，来源和馆藏／出版信息也标注在每幅图旁。文件页序不是原书叶码，标注与练习由本站制作，并非馆藏说明：
 
+- 敦煌《金刚经》卷首局部，唐咸通九年刻印，大英图书馆 Or.8210/P.2。本站使用该馆发布的 CC0 图像。[图像与权利状态](https://commons.wikimedia.org/wiki/File:Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_(868),_frontispiece_and_text_-_BL_Or._8210-P.2.jpg)
+
 - 《钦定书经图说》第一册，文件第 1、14、30 页；国家图书馆（台北）藏，索书号 102.2 00224。保留馆藏水印及扫描色卡，图解局部使用同一张书影的视窗。[馆藏著录及扫描件权利说明](https://commons.wikimedia.org/wiki/File:NCL-00224_1_欽定書經圖說.pdf)
 - 文津阁《四库全书》本《旧五代史》卷一至二，文件第 4 页；中国国家图书馆藏，世界数字图书馆提供数字资源。[来源与权利状态](https://commons.wikimedia.org/wiki/File:WDL3020-2_舊五代史卷一至二_清乾隆間寫文津閣四庫全書本.pdf)
 - 明翻刻《论语集注》，文件第 4、5 页；国家图书馆（台北）藏，索书号 108.32 00789-0003。[来源与权利状态](https://commons.wikimedia.org/wiki/File:NCL-00789-0003_論語集註.pdf)

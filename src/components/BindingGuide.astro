@@ -1,0 +1,59 @@
+---
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const forms = [
+  {id:'scroll',title:'卷轴装',legend:'长幅 · 由卷向外展开',cue:'想象手里是一条纸带：读过一段，可把它随手卷拢。应找连续纸幅、接缝或轴具，而不是找册页的一对书衣。',question:'没有看到轴的残纸，还能直接断为卷轴装吗？',answer:'不能。可以先记下长幅、接缝等所见；轴具及首尾结构仍待查。',source:'大英图书馆藏敦煌《金刚经》 · 馆藏图像与著录',url:'https://idp.bl.uk/collection/51FDAEAFB4A24E2E9981692A98130BC8/'},
+  {id:'accordion',title:'经折装',legend:'长幅 · 沿一条条折线来回折',cue:'材料仍是一条长带，但沿折线一正一反折成册。把几个折面同时拉开，就能看出相邻叶面之间并未断开。',question:'几页恰好连在一起，就一定是经折装吗？',answer:'还要找规律的往返折线和连续纸幅；局部粘连或后期折痕不能单独证明。',source:'台北故宫博物院：梵筴与经摺特展',url:'https://www.npm.gov.tw/Exhibition-Content.aspx?l=1&sno=04012906'},
+  {id:'butterfly',title:'蝴蝶装',legend:'图文朝内 · 折口背面相粘',cue:'把一张印面朝上的纸向内对折，有字的两面相对。粘接在折口背面，翻到某些位置可见无字面。',question:'为什么看到大片空白，还要继续看折口？',answer:'空白也可能来自隔页、缺印或后配。辨认蝴蝶装要兼看字面方向和书页在何处粘连。',source:'中国国家图书馆：《李丞相诗集》的仿真装帧说明',url:'https://www.nlc.cn/pcab/zlyj/zlyj_djsh/20230823_216830.shtml'},
+  {id:'wrap',title:'包背装',legend:'图文朝外 · 整张书衣包过书背',cue:'有字面向外折，折过的一边朝书口，另一边固定。书衣从封面绕过书背接到封底。书衣是一整张，不等于整个册子是一条长纸。',question:'外观像蝴蝶装，怎样进一步区分？',answer:'打开看图文朝向及折边在哪一边，再看有无内层纸捻。仅凭封皮颜色、材料或是否连成一张不够。',source:'台北故宫博物院：古籍装潢特展',url:'https://www.npm.gov.tw/Publications-Content.aspx?l=1&sno=04006061'},
+  {id:'thread',title:'线装',legend:'图文朝外 · 装订边有可见线孔',cue:'同样向外折叶，折边组成书口。与包背装比，最容易看到的是靠近另一侧的穿孔和线；可对照本站同一册封面与展开图。',question:'一部书现在是线装，就一定最早也是线装吗？',answer:'不一定。穿线证明眼下可见结构。是否重装，应查旧孔、粘痕、裁切或修复记录。',source:'本站：《钦定书经图说》原影标注',url:'#book-methods'},
+];
+const videos = [
+  {tag:'装帧 · 1 分 33 秒', creator:'湖北省图书馆', title:'从简牍到线装：中国古籍装帧的千年演变',url:'https://www.bilibili.com/video/BV1nSNvzeE26/',watch:'先记：是卷、折，还是从一侧翻页？',back:'回到装帧对照',anchor:'#bindings'},
+  {tag:'装帧 · 包书衣', creator:'一只背不进书的漏勺', title:'包背装及蝴蝶装包书衣小教程',url:'https://www.bilibili.com/video/BV12t41167xq/',watch:'这是制作演示。看书衣怎样包过去；两种装帧的差别还要回到里面的折叶。',back:'辨折口和书背',anchor:'#binding-wrap'},
+  {tag:'版本 · 版面', creator:'莉莉安-安啦', title:'古籍之美（14）版式元素',url:'https://www.bilibili.com/video/BV16F411F7N2/',watch:'认识版框、版心等位置，再到本站原影上认一次鱼尾。',back:'看一张真实版式',anchor:'#book-methods'},
+  {tag:'目录 · 第 4 集', creator:'昊昊哥哥讲文学', title:'文献学常识十五讲：目录学的功用与《汉书·艺文志》',url:'https://www.bilibili.com/video/BV1AR4y1h7df/?p=4',watch:'试着说出传统目录除了“查书名”以外还能做什么。',back:'比较书影与目录',anchor:'#catalog-record'},
+  {tag:'校勘 · 第 11 集', creator:'昊昊哥哥讲文学', title:'文献学常识十五讲：校勘学',url:'https://www.bilibili.com/video/BV1AR4y1h7df/?p=11',watch:'把“记录文字不同”和“决定改不改字”当作两件事。',back:'读一条真实校记',anchor:'#collation-note'},
+];
+---
+<section id="bindings" class="public-panel binding-guide" aria-labelledby="binding-title">
+  <p class="eyebrow">古籍图解 · 装帧对照</p><h2 id="binding-title">折在哪里，书就怎样打开</h2>
+  <p>先看纸是一整条还是一叶一叶，再找折边、粘连或穿线。下面是本站自绘的结构教学图，不是馆藏照片；每项附馆藏原影或研究说明。</p>
+  <div class="binding-list">
+    {forms.map(form=><article id={`binding-${form.id}`}>
+      <figure><svg viewBox="0 0 300 132" role="img" aria-label={form.legend}>
+        {form.id==='scroll'&&<><path d="M53 47H237V96H53" fill="#fdf6df" stroke="#6e5b43" stroke-width="2"/><circle cx="56" cy="71" r="24" fill="#d9c6a1" stroke="#96372b" stroke-width="4"/><path d="M96 57v29m22-29v29m20-29v29m18-29v29m20-29v29m20-29v29" stroke="#425347" stroke-width="2"/></>}
+        {form.id==='accordion'&&<><path d="M32 95 78 40 123 95 168 40 213 95 258 40" fill="none" stroke="#6e5b43" stroke-width="19" stroke-linejoin="round"/><path d="M32 95 78 40 123 95 168 40 213 95 258 40" fill="none" stroke="#fdf6df" stroke-width="14"/>{[78,123,168,213].map((x,i)=><circle cx={x} cy={i%2?95:40} r="5" fill="#96372b"/>)}</>}
+        {form.id==='butterfly'&&<><path d="M48 38Q120 30 150 88Q180 30 252 38L243 100Q188 91 150 89Q112 91 57 100Z" fill="#fdf6df" stroke="#6e5b43" stroke-width="2"/><path d="M77 48 84 77 M105 54 113 76 M223 48 216 77 M195 54 187 76" stroke="#425347" stroke-width="3"/><path d="M148 91v21" stroke="#96372b" stroke-width="6"/></>}
+        {(form.id==='wrap'||form.id==='thread')&&<><path d="M84 34H217Q246 36 246 65T217 96H84Z" fill="#fdf6df" stroke="#6e5b43" stroke-width="2"/><path d="M88 48H216Q233 48 233 65T216 82H88 M88 62H215" fill="none" stroke="#a4947b" stroke-width="2"/>{form.id==='wrap'?<path d="M224 28H80Q65 28 65 65T80 102H224" fill="none" stroke="#96372b" stroke-width="7"/>:<><path d="M81 28H224M81 102H224" stroke="#25342e" stroke-width="4"/><path d="M98 26V104H76V27Z" fill="none" stroke="#96372b" stroke-width="4"/></>}</>}
+      </svg><figcaption>{form.legend}</figcaption></figure>
+      <div><h3>{form.title}</h3><p>{form.cue}</p><a href={form.url} target={form.url.startsWith('#')?undefined:"_blank"} rel={form.url.startsWith('#')?undefined:"noreferrer"}>{form.source}</a><details><summary>{form.question}</summary><p>{form.answer}</p></details></div>
+    </article>)}
+  </div>
+  <figure class="binding-original">
+    <img src={`${base}images/diamond-sutra-bl-or8210-p2.jpg`} width="1610" height="969" loading="lazy" decoding="async" alt="敦煌唐刻金刚经卷首局部，右面是说法图，左面接着竖排印文" />
+    <figcaption><strong>原影对照 · 敦煌《金刚经》卷首</strong><p>右边是卷首插图，左边接着经文。图文沿一个方向展开，与册页反复翻动不同。照片只是卷首局部，没有展示整卷或轴具；全卷原貌请看馆藏数字图像。</p><a href="https://idp.bl.uk/collection/51FDAEAFB4A24E2E9981692A98130BC8/" target="_blank" rel="noreferrer">大英图书馆 · Or.8210/P.2</a> · <a href="https://commons.wikimedia.org/wiki/File:Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_(868),_frontispiece_and_text_-_BL_Or._8210-P.2.jpg" target="_blank" rel="noreferrer">图像权利：CC0</a></figcaption>
+  </figure>
+  <p>核对术语可参读<a href="https://www.nlc.cn/migrated/pcab.nlc.cn/gjbhzs/bm/201412/P020150309516939790893.pdf#page=7" target="_blank" rel="noreferrer">国家图书馆公布的古籍著录规则术语</a>。函套是用来护书的装具，不是书叶本身的装订方式。</p>
+</section>
+
+<section id="video-shelf" class="public-panel binding-guide" aria-labelledby="video-title">
+  <p class="eyebrow">古籍图解 · 视频导读</p><h2 id="video-title">带一个问题去看片</h2>
+  <p>以下是外部科普或制作演示。本站只链接原发布页，不转载画面；术语和馆藏细节以可查的文献及著录为准。</p>
+  <ol class="video-shelf">{videos.map(video=><li><small>{video.tag} · {video.creator}</small><h3><a href={video.url} target="_blank" rel="noreferrer">{video.title}（B 站）</a></h3><p>{video.watch}</p><a href={video.anchor}>{video.back}</a></li>)}</ol>
+</section>
+<style>
+  .binding-guide{background:#f7f1e6;margin:2rem 0;scroll-margin-top:7rem}
+  .binding-guide h2{font:700 clamp(1.65rem,4vw,2.4rem) var(--serif);margin-block:.5rem}
+  .binding-guide p{max-width:72ch}
+  .binding-list article{display:grid;grid-template-columns:minmax(10rem,1fr) minmax(0,2fr);gap:1.5rem;align-items:center;border-top:1px solid #cbb9a3;padding:1.25rem 0;scroll-margin-top:7rem}
+  .binding-list figure{margin:0;padding:.5rem;background:#efe3cc;color:#25342e;text-align:center}
+  .binding-list svg{width:100%;display:block}.binding-list figcaption{font-size:.9rem}
+  .binding-list h3,.video-shelf h3{margin:.25rem 0;font-family:var(--serif)}
+  .binding-list details{margin-top:.65rem}.binding-list summary{cursor:pointer;color:#25342e}
+  .binding-original{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.25rem;align-items:center;margin:1.25rem 0;padding:1rem;background:#efe3cc}
+  .binding-original img{display:block;width:100%;height:auto}
+  @media(max-width:720px){.binding-original{grid-template-columns:1fr}}
+  .binding-guide a{color:#96372b;text-underline-offset:.15em}
+  .video-shelf{padding:0;list-style:none}.video-shelf li{border-top:1px solid #cbb9a3;padding:1rem 0}.video-shelf small{color:#534534}
+  @media(max-width:720px){.binding-list article{grid-template-columns:1fr;gap:.5rem}.binding-list figure{max-width:24rem}}
+</style>

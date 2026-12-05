@@ -59,5 +59,7 @@ describe('Worker 使用真实 SQLite 验证隔离与冲突',()=>{
     expect(bad.status).toBe(403);
     const stats=await(await call(env,'GET',null,undefined,undefined,'/v1/stats')).json();
     expect(stats).toEqual({archives:0,views:0,since:'2026-12-05',scope:'opt_in_page_views'});
+    for(let i=0;i<2;i++) expect((await call(env,'POST',null,undefined,undefined,'/v1/visit')).status).toBe(200);
+    expect((await (await call(env,'GET',null,undefined,undefined,'/v1/stats')).json()).views).toBe(2);
   });
 });

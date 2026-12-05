@@ -25,6 +25,7 @@ export const graphEdgeSchema = z.object({
 const quizBase = z.object({
   id: z.string().regex(/^q-ch\d{2}-\d{3}$/), chapter: z.number().int().min(1).max(14), concept_ids: z.array(z.string()).min(1),
   prompt: z.string().min(1), explanation: z.string().min(1),
+  variant_of: z.string().regex(/^mku-\d{2}-\d{2}-\d{2}$/).optional(),
 });
 export const quizSchema = z.discriminatedUnion("type", [
   quizBase.extend({ type: z.literal("single_choice"), options: z.array(z.string()).min(2), answer: z.number().int().nonnegative() }),

@@ -4,10 +4,12 @@ import PracticeLibrary from '../../components/PracticeLibrary';
 import {getCollection} from 'astro:content';
 const entries=await getCollection('quiz');
 const quizzes=entries.flatMap(e=>e.data.items);
+const core=quizzes.filter(q=>!q.variant_of);
+const base=`${import.meta.env.BASE_URL.replace(/\/$/,'')}/`;
 ---
 <BaseLayout title="练习题库" description="按十四章与九种题型选择文献学练习，提交答案后查看解析并整理错题" active="paths">
- <header class="container public-intro"><p class="eyebrow">练习与复习</p><h1>选一组题，<em>检查学到了什么</em></h1><p>共 {quizzes.length} 道题，涵盖十四章、九种题型。筛选时会显示实际可选数量；每组最多 20 题，可翻到下一组。</p><p>课程复习方向题为本站新编，附解析或答题要点，不标作考研真题或教师标准答案。</p></header>
- <section class="container" style="padding-bottom:4rem"><PracticeLibrary quizzes={quizzes} client:load /></section>
+ <header class="container public-intro"><p class="eyebrow">练习与复习</p><h1>选一组题，<em>检查学到了什么</em></h1><p>共 {quizzes.length} 道：{core.length} 道基础题、{quizzes.length-core.length} 道单元变式，涵盖十四章与九种题型。可按章节和题型随机练 10 道，也可翻页挑题。</p><p>变式分开考查材料怎么查、可以下什么判断、怎样写明限制。题目为本站新编，附解析或答题要点，不冒充考研真题。</p></header>
+ <section class="container" style="padding-bottom:4rem"><PracticeLibrary core={core} extraUrl={`${base}data/practice.json`} client:load /></section>
 </BaseLayout>
 <style is:global>.practice-filters{display:flex;flex-wrap:wrap;gap:1rem;align-items:end}.practice-filters label{display:grid;gap:.4rem;flex:1;min-width:160px}.practice-filters input,.practice-filters select,.practice-filters button{padding:.7rem;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--paper);color:var(--ink)}.practice-library li{margin-bottom:.5rem}</style>
-<style is:global>.practice-pages{display:flex;align-items:center;gap:1rem;margin-block:1rem}.practice-pages button{font:inherit;background:#fffaf1;border:1px solid var(--line);border-radius:.3rem;padding:.35rem .75rem}.practice-pages button:disabled{opacity:.55}</style>
+<style is:global>.practice-pages{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-block:1rem}.practice-pages button{font:inherit;background:#fffaf1;border:1px solid var(--line);border-radius:.3rem;padding:.35rem .75rem}.practice-pages button:first-child{background:#25342e;color:#fffaf1}.practice-pages button:disabled{opacity:.55}</style>
