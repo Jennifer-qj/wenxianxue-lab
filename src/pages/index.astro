@@ -20,19 +20,19 @@ const pathReview = new Map(learningPaths.map((path) => {
 <BaseLayout active="home">
   <section class="hero container">
     <div class="hero-copy">
-      <p class="eyebrow">我的《文献学概要》读书现场 · 持续修订</p>
-      <h1 class="display-title">把书边的问号，<em>搬进学习实验室</em></h1>
+      <p class="eyebrow">文献学入门 · 阅读与实践</p>
+      <h1 class="display-title">认识古籍，<em>读懂文献</em></h1>
       <p class="hero-lead">
-        读到卷子装、善本和校勘法时，我常在纸边画箭头，却很难把跨章线索留住。
-        这个网站收纳的正是这些箭头：哪里要查概念，哪里要比较证据，哪里暂时不能下结论。
+        面向汉语言文学专业本科生、文献学初学者与感兴趣的公众。
+        从古籍的纸张、装帧与版式入手，学习版本、目录和校勘的基本方法，再用图示、练习和材料分析巩固所学。
       </p>
       <div class="hero-actions">
         <a class="button" href={`${base}tour/`}>先走十分钟项目导览 <span>→</span></a>
         <a class="button secondary" href={`${base}paths/`}>开始第一条学习路径</a>
-        <a class="button secondary" href={`${base}story/`}>先读我的制作手记</a>
+        <a class="button secondary" href={`${base}booklab/`}>图解版本、目录与校勘</a>
         <a class="button demo-button" href={`${base}progress/?welcome=0&portfolio=sample#portfolio`}>先看一份示例成果</a>
       </div>
-      <p class="hero-boundary">这里不替代原书，也不把尚未核对的草稿装成定论。它记录我怎样读、怎样拆、怎样改。</p>
+      <p class="hero-boundary">参考杜泽逊《文献学概要（修订本）》整理。各条目的来源和校对进度可在内容说明中查看。</p>
     </div>
     <div class="hero-stage">
       <div class="hero-motion" aria-hidden="true">
@@ -47,12 +47,12 @@ const pathReview = new Map(learningPaths.map((path) => {
       <div class="hero-fact hero-fact--chapters"><strong>14</strong><span>章知识结构</span></div>
       <div class="hero-fact hero-fact--concepts"><strong>176</strong><span>个概念节点</span></div>
       <div class="hero-visual" aria-label="从纸本阅读到互动学习的制作过程">
-        <header><small>一条读书札记怎样变成网页</small><span><i></i> 制作进行中</span></header>
+        <header><small>第一次来，可以这样学</small><span><i></i> 开放体验</span></header>
         <ol>
-          <li><b>在书边提问</b><p>圈出术语、例证和读不通的地方。</p></li>
-          <li><b>拆开长章节</b><p>分清概念、材料、证据和不能越过的边界。</p></li>
-          <li><b>改成一次操作</b><p>让读者排序、称量、比较，而不只背一句定义。</p></li>
-          <li><b>回书上逐条查</b><p>核对页码和表述，保留尚未解决的问题。</p></li>
+          <li><b>看图认识古籍</b><p>辨认鱼尾、版心、栏线与装帧。</p></li>
+          <li><b>按主题阅读</b><p>从版本、目录、校勘等主题进入章节。</p></li>
+          <li><b>动手做练习</b><p>观察材料、作出判断，再查看解析。</p></li>
+          <li><b>留下学习记录</b><p>保存札记，复习错题，提交纠错建议。</p></li>
         </ol>
         <footer><span>当前纸本已核验</span><strong>{verifiedUnits} / {units.length}</strong><a href={`${base}audit/`}>查看审计记录 →</a></footer>
       </div>

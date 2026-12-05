@@ -1,4 +1,7 @@
 items:
+  # 新编练习：根据用户提供的课程期末复习材料考查方向编写。
+  - {"id":"q-ch14-101","chapter":14,"type":"true_false","concept_ids":["c_digital_reunification"],"prompt":"两张残卷数字图像颜色相近，就足以证明它们出自同一写卷。","explanation":"颜色受拍摄与处理影响。缀合需检验断口、行款、纸张、书写及文本等多方面线索。","answer":false}
+  - {"id":"q-ch14-102","chapter":14,"type":"short_answer","concept_ids":["c_dunhuang_catalog"],"prompt":"比较敦煌文献不同目录的编号时，为什么要保留馆藏号和旧号的对应？","explanation":"编号对应帮助定位对象和追踪著录，但不同机构或时期的编号体系不代表原卷次序，应分别记录其来源。","rubric":["区分不同机构编号体系","保留旧号以追踪研究史","不把编号相近等同原卷相邻"]}
   - {id: q-ch14-001, chapter: 14, type: matching, concept_ids: [c_dunhuang, c_mogao_caves, c_library_cave], prompt: 将概念与层级配对。, pairs: [{left: 敦煌, right: 地域与城市}, {left: 莫高窟, right: 石窟遗址}, {left: 藏经洞, right: 莫高窟中的特定洞窟空间}], explanation: 区分空间层级能避免把地域、遗址和洞窟混为一谈。}
   - {id: q-ch14-002, chapter: 14, type: ordering, concept_ids: [ev_library_cave_discovery, c_dunhuang_edition], prompt: 按原书叙述排列敦煌遗书从发现到整理刊行的阶段。, items: [1900年藏经洞发现, 遗书流散国内外, 1910年劫余卷运京, 各馆编制目录, 综合影印与专题整理出版], answer: [0,1,2,3,4], explanation: 发现、流散、入藏、编目与刊行是本章依次展开的历史和文献整理阶段。}
   - {id: q-ch14-003, chapter: 14, type: evidence, concept_ids: [c_fragment_reunification, c_suspensive_judgment], prompt: 网站方法训练：证明两残片原属一卷应使用哪些证据？, evidence_ids: [断口吻合, 纸张尺寸, 书手行款, 文意衔接, 题材相同], answer_ids: [断口吻合, 纸张尺寸, 书手行款, 文意衔接], explanation: 这是网站新增的缀合训练，不是原书给出的固定清单；题材相同只能提供宽泛相似性。}

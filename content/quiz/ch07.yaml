@@ -1,4 +1,9 @@
 items:
+  # 新编练习：根据用户提供的课程期末复习材料考查方向编写。
+  - {"id":"q-ch07-101","chapter":7,"type":"short_answer","concept_ids":["c_bibliographic_abstract"],"prompt":"目录中的解题通常帮助读者了解哪些信息？","explanation":"解题在著录基础上介绍内容及学术位置，可涉及作者、成书、源流与评价。详略和项目随目录体例变化。","rubric":["概括内容","说明作者或成书线索","涉及学术源流及价值","指出不同目录体例有差异"]}
+  - {"id":"q-ch07-102","chapter":7,"type":"short_answer","concept_ids":["c_bibliography"],"prompt":"结合分类和提要，说明辨章学术、考镜源流的含义。","explanation":"目录学通过分类、著录和解题辨明学术门类，考察著作及学术的发展脉络。回答应落在具体目录工作上。","rubric":["说明区分学术类别","说明考察学术发展源流","联系目录分类提要的实际工作"]}
+  - {"id":"q-ch07-103","chapter":7,"type":"true_false","concept_ids":["c_bibliographic_classification"],"prompt":"研究古代书目分类的变化，应把各时期类目放回当时的知识结构中理解。","explanation":"分类变化与典籍构成、学术发展及编纂目的有关，不能直接套用现代学科分区评判。","answer":true}
+  - {"id":"q-ch07-104","chapter":7,"type":"multiple_choice","concept_ids":["c_bibliographic_entry"],"prompt":"比较两份古书目录之前，应先检查哪些事项？","explanation":"明确时代、范围和体例，才能理解著录差异、题名变化和不收录现象。","options":["成书时代与编者","收录范围","著录体例","两本封面的颜色是否相同"],"answers":[0,1,2]}
   - {id: q-ch07-001, chapter: 7, type: single_choice, concept_ids: [c_bibliography, c_bibliographic_abstract], prompt: 能最充分体现传统目录学术功能的是哪一项？, options: [只列价格, 既著录书目又撰提要和类序, 只按颜色排书, 只统计页数], answer: 1, explanation: 提要和类序使目录能够揭示一书内容及学术源流。}
   - {id: q-ch07-002, chapter: 7, type: matching, concept_ids: [c_public_catalog, c_private_catalog, c_dynastic_bibliography], prompt: 将目录类型与主要证据范围配对。, pairs: [{left: 公藏目录, right: 国家或公共机构所藏}, {left: 私藏目录, right: 私人收藏及其中常见的鉴定题跋}, {left: 史志目录, right: 一代藏书或一朝著述的史书著录}], explanation: 先辨编制主体和收录范围，才能判断一条“不著录”意味着什么。}
   - {id: q-ch07-003, chapter: 7, type: classification, concept_ids: [c_subject_catalog, c_special_catalog], prompt: 将目录归类。, zones: [专科目录, 特种目录], items: [{label: 经学目录, zone: 专科目录}, {label: 集部目录, zone: 专科目录}, {label: 禁毁目录, zone: 特种目录}, {label: 版本图录, zone: 特种目录}], explanation: 专科按知识领域组织，特种目录围绕特定研究或管理任务。}

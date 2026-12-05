@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/public-reading.css";
 import WelcomeGuide from "../components/WelcomeGuide";
 import LearningDock from "../components/LearningDock";
 import FeedbackPanel from "../components/FeedbackPanel";
@@ -24,6 +25,7 @@ const nav = [
   ["graph", "知识图谱", `${base}graph/`],
   ["lab", "互动实验室", `${base}lab/`],
   ["progress", "学习进度", `${base}progress/`],
+  ["about", "项目介绍", `${base}about/`],
 ];
 const fullTitle = title === "文献学实验室" ? title : `${title}｜文献学实验室`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
@@ -112,6 +114,8 @@ const structuredData = {
           <details class="more-menu">
             <summary aria-label="打开更多页面导航">更多 <span aria-hidden="true">⌄</span></summary>
             <div>
+              <a href={`${base}booklab/`}><span>古籍图解</span><small>版本、目录、校勘与观察自测</small></a>
+              <a href={`${base}practice/`}><span>练习题库</span><small>按章节、题型选题并查看解析</small></a>
               <a href={`${base}notebook/`} aria-current={isCurrentPath("notebook/") ? "page" : undefined}><span>札记</span><small>收藏、批注与最近浏览</small></a>
               <a href={`${base}tour/`} aria-current={isCurrentPath("tour/") ? "page" : undefined}><span>十分钟导览</span><small>亲手走完一次学习闭环</small></a>
               <a href={`${base}guide/`} aria-current={isCurrentPath("guide/") ? "page" : undefined}><span>使用指南</span><small>第一次来，从这里开始</small></a>

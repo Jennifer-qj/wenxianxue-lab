@@ -1,4 +1,7 @@
 items:
+  # 新编练习：根据用户提供的课程期末复习材料考查方向编写。
+  - {"id":"q-ch09-101","chapter":9,"type":"true_false","concept_ids":["c_leishu"],"prompt":"类书的组织单位通常是从不同来源采集、分类编排的材料，而不是整部书一律原样收录。","explanation":"类书以分类组织摘引材料为主要特征，使用时仍需检查节引、改写和引文传承。","answer":true}
+  - {"id":"q-ch09-102","chapter":9,"type":"short_answer","concept_ids":["c_congshu"],"prompt":"比较类书与丛书时，为什么应先看材料组织单位？","explanation":"类书通常围绕门类组织资料，丛书汇集多种著作。实际判断要检查具体编纂方式，不能只凭书名。","rubric":["类书按类组织摘引材料","丛书汇收多种著作","说明书名不足以判定类型"]}
   - {id: q-ch09-001, chapter: 9, type: classification, concept_ids: [c_leishu, c_congshu, c_collection_series_boundary], prompt: 将结构特征归类。, zones: [类书, 丛书], items: [{label: 摘取群书材料按事类重排, zone: 类书}, {label: 多种书保持相对独立, zone: 丛书}, {label: 条目需回查原始出处, zone: 类书}, {label: 单书形成特定汇刻版本, zone: 丛书}], explanation: 判断重点是材料是否被拆散重组，而不是规模大小。}
   - {id: q-ch09-002, chapter: 9, type: multiple_choice, concept_ids: [c_leishu_function, c_congshu_function], prompt: 类书和丛书可能共同提供哪些帮助？, options: [保存文献, 扩大传播, 提供研究线索, 自动保证文字无误, 降低查找成本], answers: [0,1,2,4], explanation: 两者均能保存和组织材料，但不能消除版本与编纂误差。}
   - {id: q-ch09-003, chapter: 9, type: evidence, concept_ids: [c_leishu_citation_risk, c_congshu_edition], prompt: 使用类书引文或丛书本时应核查哪些项目？, evidence_ids: [编纂刊刻年代, 所据底本, 引文上下文, 凡例, 装饰颜色], answer_ids: [编纂刊刻年代, 所据底本, 引文上下文, 凡例], explanation: 编纂与版本信息决定材料可支持的结论范围。}

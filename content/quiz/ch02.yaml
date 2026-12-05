@@ -1,4 +1,9 @@
 items:
+  # 新编练习：根据用户提供的课程期末复习材料考查方向编写。
+  - {"id":"q-ch02-101","chapter":2,"type":"single_choice","concept_ids":["c_butterfly_binding"],"prompt":"蝴蝶装辨认时，哪项观察最接近结构证据？","explanation":"应观察书叶的折叠方向和粘连位置。封皮和价格不能代替装帧结构。","options":["有字面相向对折及折缝处粘连","封皮颜色深","书商标价高"],"answer":0}
+  - {"id":"q-ch02-102","chapter":2,"type":"true_false","concept_ids":["c_thread_binding"],"prompt":"今天看到的线装形态，必然就是这部书最早的装帧。","explanation":"旧书可能经过重装或改装，需检查书叶、书口、装订痕迹与记录。","answer":false}
+  - {"id":"q-ch02-103","chapter":2,"type":"short_answer","concept_ids":["c_scroll_binding"],"prompt":"比较卷轴装与册页装在阅读和保存上的不同。","explanation":"卷轴装通过卷舒阅读，册页装以书叶组织内容。比较应落实到结构、使用方式与具体材料，不宜把历史变化写成统一更替。","rubric":["说明卷舒与翻叶的操作区别","说明检索或装联结构的差异","避免把演变写成所有书同时替换"]}
+  - {"id":"q-ch02-104","chapter":2,"type":"short_answer","concept_ids":["c_butterfly_binding"],"prompt":"观察一部疑似蝴蝶装古籍，应记录哪些细节？","explanation":"从有字面相向对折、折缝粘连及翻叶时的空白面等现象入手，同时检查改装痕迹。","rubric":["记录文字面与折叠方向","检查粘连位置","注意后世改装可能"]}
   - {id: q-ch02-001, chapter: 2, type: single_choice, concept_ids: [m_oracle_bone, m_paper], prompt: 下列哪种判断最符合载体研究方法？, options: [只读文字内容, 同时观察材料、加工、书写和出土环境, 只凭颜色断代, 默认现状就是原装], answer: 1, explanation: 载体是文献证据的一部分，需要把材料、制作、文字和流传环境合看；单一外观线索通常不足以完成断代或形制判断。}
   - {id: q-ch02-002, chapter: 2, type: multiple_choice, concept_ids: [m_bronze, c_scroll_binding], prompt: 哪些因素会直接影响载体上的文本解释？, options: [器物功能, 文字位置, 制作方式, 书写次序, 研究者喜欢的颜色], answers: [0,1,2,3], explanation: 文本并非悬浮存在，器类、空间位置、加工和阅读次序都会提供语境；个人审美不能作为解释证据。}
   - {id: q-ch02-003, chapter: 2, type: classification, concept_ids: [m_stone, m_palm_leaf, c_butterfly_binding], prompt: 将形态特征放入合适类别。, zones: [摩崖, 贝叶, 蝴蝶装], items: [{label: 直接刻于天然石壁, zone: 摩崖}, {label: 叶片穿孔并以夹板固定, zone: 贝叶}, {label: 版心向内折叠, zone: 蝴蝶装}], explanation: 三者分别体现石壁空间、叶片材料和纸叶折叠方式。分类时应依据结构特征，而不是仅凭名称联想。}

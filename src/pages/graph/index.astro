@@ -13,18 +13,19 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   <header class="page-hero container">
     <div>
       <p class="eyebrow">Knowledge graph · 全书数据</p>
-      <h1 class="display-title">追踪概念之间的<em>牵引力</em></h1>
+      <h1 class="display-title">看懂文献学的<em>知识联系</em></h1>
     </div>
-    <p>读取全书结构化内容，不再使用演示节点。搜索概念、筛选章节与类型、拖动节点，并沿有证据和置信度的关系跨章阅读。</p>
+    <p>图中的圆点代表概念、典籍或人物，连线表示它们的联系。点击一个圆点，查看释义及其相关知识；从“版本”开始，看看它为什么会连到校勘和目录。</p>
   </header>
   <section class="container graph-area">
+    <div class="public-guide"><h2>图谱怎么用？</h2><ol><li><b>先找一个词</b><p>在搜索框输入“版本”“善本”或“校勘”，也可以先选一章缩小范围。</p></li><li><b>点开一个节点</b><p>圆点就是知识条目。点击查看定义，沿连线读两者的关系，拖动只改变布局。</p></li><li><b>沿问题走一遍</b><p>下方有三条分步导览，初次使用可先选“一条版本判断怎样成立”。</p></li></ol><p>“原书依据”指记录的来源关系；“教学归纳”是网站整理出的联系；“待考”表示仍需进一步查证。连线多少不表示知识点的重要程度。</p></div>
     <div class="graph-stats"><span><strong>{concepts.length}</strong>个概念节点</span><span><strong>{edges.length}</strong>条关系</span><span><strong>14</strong>章均可筛选</span><a href={`${base}concepts/`}>打开完整概念词表 →</a></div>
     <KnowledgeGraph concepts={concepts} edges={edges} baseUrl={base} client:load />
   </section>
   <section class="graph-method container">
     <p class="eyebrow">Reading the graph</p>
     <div>
-      <h2>图谱不是漂亮的装饰，而是另一种阅读方式</h2>
+      <h2>每条联系从哪里来？</h2>
       <p>每条关系必须能回到原书或补充文献的具体依据。存在争议的关系会显示置信度和复核状态，不把推测伪装成事实。</p>
     </div>
   </section>

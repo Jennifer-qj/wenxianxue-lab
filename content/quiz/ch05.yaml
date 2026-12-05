@@ -1,4 +1,9 @@
 items:
+  # 新编练习：根据用户提供的课程期末复习材料考查方向编写。
+  - {"id":"q-ch05-101","chapter":5,"type":"short_answer","concept_ids":["c_rare_book"],"prompt":"解释善本时，为什么不能只说年代早？","explanation":"年代是评价因素之一，仍需说明版本、校勘、完整性或稀见性等具体价值，不能把早直接等同于善。","rubric":["说明善本判断有具体标准","提到校勘学术或稀见价值","区分一般概念与具体本子评价"]}
+  - {"id":"q-ch05-102","chapter":5,"type":"true_false","concept_ids":["me_layout_analysis"],"prompt":"只看一叶书的鱼尾形态，就能唯一确定它的刻印朝代。","explanation":"鱼尾等版式特征是比较线索，需结合序跋、牌记、刻工、避讳等材料。","answer":false}
+  - {"id":"q-ch05-103","chapter":5,"type":"multiple_choice","concept_ids":["c_version_evidence"],"prompt":"进行版式材料分析时，哪些记录有助于他人复查？","explanation":"应记录可观察、可重复核对的特征；笼统年代感不能替代材料描述。","options":["行数与每行字数","单、双边等栏框情况","版心题名与叶码","只写看上去很古老"],"answers":[0,1,2]}
+  - {"id":"q-ch05-104","chapter":5,"type":"short_answer","concept_ids":["me_preface_colophon"],"prompt":"序跋有某年纪年，为什么仍需检查是否翻刻沿用？","explanation":"序跋纪年首先关联序跋形成背景，翻刻可能保留旧序。要结合牌记、修版、刻工及版本记录辨别所见本的形成。","rubric":["区分序跋形成与刻印时间","提出翻刻沿用可能","要求其他版本证据互证"]}
   - {id: q-ch05-001, chapter: 5, type: single_choice, concept_ids: [c_version, c_rare_book], prompt: 对“善本”最稳妥的理解是？, options: [越旧越善, 越贵越善, 应说明时代稀见或校勘学术价值等具体标准, 所有写本都是善本], answer: 2, explanation: 善本含义有层次，评价必须公开标准；旧、稀、贵或保存好都不能单独代替学术判断。}
   - {id: q-ch05-002, chapter: 5, type: matching, concept_ids: [c_manuscript, c_lithograph, c_collotype], prompt: 配对版本类型与形成技术。, pairs: [{left: 写本, right: 手工书写}, {left: 石印本, right: 石版平版印刷}, {left: 珂罗版, right: 照相制版复制}], explanation: 技术类型是识别入口，仍需结合具体制作痕迹和著录。}
   - {id: q-ch05-003, chapter: 5, type: true_false, concept_ids: [c_blockprint, c_rare_book], prompt: 同一版片印出的所有本子在文字和保存状态上必然完全相同。, answer: false, explanation: 修补版片、刷印先后、纸墨装订和后期损伤都会造成差异。}

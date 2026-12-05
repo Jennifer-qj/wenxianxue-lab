@@ -64,7 +64,7 @@ export default function SearchExplorer({ items }: { items: SearchItem[] }) {
   const availableTypes = Object.entries(typeNames).filter(([id]) => id === "all" || items.some((item) => item.type === id));
   const statuses = Array.from(new Set(items.map((item) => item.status).filter(Boolean) as string[]));
   const ranked = useMemo(() => items.map((item) => ({ item, ...scoreItem(item, normalized) })).filter(({ item, score }) => score > 0 && (type === "all" || item.type === type) && (chapter === "all" || item.chapter === Number(chapter)) && (status === "all" || item.status === status)).sort((a, b) => b.score - a.score || a.item.chapter - b.item.chapter), [chapter, items, normalized, status, type]);
-  const results = ranked.slice(0, 80);
+  const results = ranked.slice(0, normalized ? 80 : 20);
   const suggestion = useMemo(() => {
     if (!normalized || ranked.some((result) => result.score >= 50)) return "";
     const terms = items.flatMap((item) => [item.title, ...(item.aliases ?? [])]).filter((term, index, all) => term.length >= 2 && all.indexOf(term) === index);
@@ -80,7 +80,7 @@ export default function SearchExplorer({ items }: { items: SearchItem[] }) {
       <div className="search-types" aria-label="按内容类型筛选">{availableTypes.map(([id, label]) => <button key={id} className={type === id ? "active" : ""} onClick={() => setType(id as typeof type)}>{label}</button>)}</div>
     </section>
     {suggestion && <p className="search-suggestion">没有高置信度的直接命中。你是否想搜索：<button onClick={() => setQuery(suggestion)}>{suggestion}</button></p>}
-    <div className="result-summary"><strong>{ranked.length}</strong><span>{normalized ? ` 条与“${query.trim()}”相关的结果` : " 条可浏览内容；输入关键词以缩小范围"}</span>{ranked.length > 80 && <small>按相关度显示前 80 条</small>}</div>
+    <div className="result-summary"><strong>{ranked.length}</strong><span>{normalized ? ` 条与“${query.trim()}”相关的结果` : " 条可浏览内容；输入关键词以缩小范围"}</span>{ranked.length > results.length && <small>显示前 {results.length} 条；输入关键词查看相关结果</small>}</div>
     <section className="search-results" aria-live="polite">
       {results.length ? results.map(({ item, reason }) => <a href={item.href} key={`${item.type}-${item.id}`}>
         <div><span>{typeNames[item.type]}</span><small>第 {item.chapter} 章 · {item.meta}</small>{item.status && <em>{item.status}</em>}</div>

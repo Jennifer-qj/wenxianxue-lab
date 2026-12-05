@@ -1,12 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./StructuredPractice.css";
 import { getLayeredAnswer, type AnswerLevel } from "../data/layeredAnswers";
 import { removeProgressEntry, saveProgressEntry, WRONGBOOK_KEY } from "../lib/progressArchive";
-import { dispatchLocalUpdate, updateLocalRecord } from "../lib/localData";
+import { dispatchLocalUpdate, updateLocalRecord, readLocalJson, writeLocalJson } from "../lib/localData";
 
 type Pair = { left: string; right: string };
 type ClassItem = { label: string; zone: string };
-type Quiz = {
+export type Quiz = {
   id: string; chapter: number; type: string; prompt: string; explanation: string;
   options?: string[]; answer?: number | boolean | number[]; answers?: Array<number | string>;
   pairs?: Pair[]; items?: Array<string | ClassItem>; zones?: string[];
@@ -46,6 +46,18 @@ export default function StructuredPractice({ quizzes }: { quizzes: Quiz[] }) {
   const [selfChecks, setSelfChecks] = useState<Record<string, number[]>>({});
   const [selfDecisions, setSelfDecisions] = useState<Record<string, "pass" | "retry">>({});
   const [answerLevels, setAnswerLevels] = useState<Record<string, AnswerLevel>>({});
+  const [restored,setRestored]=useState(false);
+  const draftKey=`wxlab-practice-draft-${quizzes.map(q=>q.id).join('_')}`;
+  useEffect(()=>{
+    const saved=readLocalJson<{responses?:Record<string,unknown>;checked?:Record<string,boolean>;results?:Record<string,boolean>}>(draftKey,{});
+    if(saved&&typeof saved==='object'){
+      if(saved.responses&&typeof saved.responses==='object')setResponses(saved.responses);
+      if(saved.checked&&typeof saved.checked==='object')setChecked(saved.checked);
+      if(saved.results&&typeof saved.results==='object')setResults(saved.results);
+    }
+    setRestored(true);
+  },[draftKey]);
+  useEffect(()=>{if(restored)writeLocalJson(draftKey,{responses,checked,results});},[restored,draftKey,responses,checked,results]);
   const quiz = quizzes[index];
   const response = responses[quiz.id];
   const isChecked = checked[quiz.id];
@@ -75,7 +87,8 @@ export default function StructuredPractice({ quizzes }: { quizzes: Quiz[] }) {
     updateWrongBook(quiz, correct);
     setResults(nextResults);
     setChecked((state) => ({ ...state, [quiz.id]: true }));
-    if (completed + (isChecked ? 0 : 1) === quizzes.length) save(Object.values(nextResults).filter(Boolean).length, quizzes.length, quiz.chapter);
+    saveProgressEntry(`quiz-${quiz.id}`,{completed:true,score:correct?1:0,total:1,title:quiz.prompt});
+    if (completed + (isChecked ? 0 : 1) === quizzes.length && quizzes.every(item=>item.chapter===quiz.chapter)) save(Object.values(nextResults).filter(Boolean).length, quizzes.length, quiz.chapter);
   }
 
   function toggleList(value: number | string) {

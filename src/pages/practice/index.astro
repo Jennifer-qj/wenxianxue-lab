@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PracticeLibrary from '../../components/PracticeLibrary';
+import {getCollection} from 'astro:content';
+const entries=await getCollection('quiz');
+const quizzes=entries.flatMap(e=>e.data.items);
+---
+<BaseLayout title="练习题库" description="按十四章与九种题型选择文献学练习，提交答案后查看解析并整理错题" active="paths">
+ <header class="container public-intro"><p class="eyebrow">练习与复习</p><h1>选一组题，<em>检查学到了什么</em></h1><p>共 {quizzes.length} 道题，涵盖十四章、九种题型。题型旁显示当前章节可选数量，没有题目的组合会提示并提供返回入口。</p><p>本次新增题依据用户提供的两份课程期末复习材料所列考查方向编写，配套解析由项目整理；均为新编练习，不标作考研真题或教师标准答案。</p></header>
+ <section class="container" style="padding-bottom:4rem"><PracticeLibrary quizzes={quizzes} client:load /></section>
+</BaseLayout>
+<style is:global>.practice-filters{display:flex;flex-wrap:wrap;gap:1rem;align-items:end}.practice-filters label{display:grid;gap:.4rem;flex:1;min-width:160px}.practice-filters input,.practice-filters select,.practice-filters button{padding:.7rem;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--paper);color:var(--ink)}.practice-library li{margin-bottom:.5rem}</style>

@@ -89,6 +89,7 @@ export default function FragmentCasebook() {
   }
 
   return <div className="fragment-casebook">
+    <div className="public-guide" style={{color:'#252925'}}><h3>这项练习要做什么？</h3><p>假设两馆各藏一片残卷。阅读下列八条观察，判断它是拼接证据、流传背景，还是容易误用的线索；再检查四项结论。完成后会逐项显示你的选择和参考解释，最后的文字记录用于整理思路。</p></div>
     <header className="fragment-casebook__head"><div><small>CROSS-CHAPTER CAPSTONE · 跨章综合调查</small><h3>两片分藏残卷，应该怎样进入同一份档案？</h3><p>这不是“猜它们是不是同一卷”。你要先区分证据角色，再控制命题强度，最后留下别人能够继续核查的归档意见。</p></div><aside><span>教学虚构案例</span><strong>DH-FRAG-01</strong><small>不对应任何真实馆藏写卷</small></aside></header>
     <nav className="casebook-stages" aria-label="调查阶段">{["证据分层", "命题校准", "归档意见"].map((label, index) => <button key={label} className={stage === index ? "active" : ""} disabled={index > stage || finished} onClick={() => setStage(index)}><span>0{index + 1}</span><strong>{label}</strong></button>)}</nav>
 
@@ -100,6 +101,7 @@ export default function FragmentCasebook() {
 
     {finished && <section className="casebook-report"><div className="casebook-report__stamp">归<br />档</div><div><small>CASE REPORT · 已保存至本机</small><h4>一份暂定意见，不是一锤定音</h4><blockquote>{identity}</blockquote><dl><div><dt>边界</dt><dd>{boundary}</dd></div><div><dt>下一步</dt><dd>{nextStep}</dd></div></dl><p>任务覆盖 {score}/{total} · 当前信心 {confidence}%。分数只反映是否完成证据分层、命题校准和书面记录。</p><footer><button onClick={copyReport}>复制报告</button><button onClick={downloadReport}>下载 Markdown</button><button onClick={reset}>重新调查</button></footer>{notice && <span role="status">{notice}</span>}</div></section>}
 
+    {finished&&<section className="public-panel" style={{color:'#252925'}}><h3>逐项检查：哪里需要再想一想？</h3><p>证据判断 {roleScore}/8，结论判断 {claimScore}/4。书面记录不计作知识答对。</p><ol>{evidence.map(item=><li key={item.id}><strong>{item.label}：{roles[item.id]===item.answer?'符合参考判断':'建议重新检查'}</strong><p>你的选择：{roleNames[roles[item.id] as Exclude<Role,''>]}；参考：{roleNames[item.answer]}。{item.detail}</p></li>)}</ol><ul>{claims.map(item=><li key={item.id}>{item.text}<p>参考：{strengthNames[item.answer]}；你的判断{strengths[item.id]===item.answer?'相符':'需要回看证据'}。</p></li>)}</ul><p>断口、书手和行款仍需联合检验；目录题名和入藏号反映整理与流传，图像色差则可能来自拍摄条件。</p></section>}
     <footer className="casebook-chapters"><span>第二章 · 载体</span><i>→</i><span>第五章 · 版本</span><i>→</i><span>第七章 · 目录</span><i>→</i><span>第十四章 · 敦煌文献</span></footer>
   </div>;
 }

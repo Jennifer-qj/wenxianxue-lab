@@ -12,7 +12,7 @@ export const REVIEW_STATUS = ["not_started", "drafting", "pending_review", "revi
 
 /** 公开页面与项目材料共用的版本身份。 */
 export const PROJECT_RELEASE = {
-  version: "0.14.5",
-  label: "纸本终审准备版",
-  updated: "2026-09-19",
+  version: "0.15.0",
+  label: "公众体验版",
+  updated: "2026-12-05",
 } as const;

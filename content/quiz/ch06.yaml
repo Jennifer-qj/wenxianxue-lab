@@ -1,4 +1,9 @@
 items:
+  # 新编练习：根据用户提供的课程期末复习材料考查方向编写。
+  - {"id":"q-ch06-101","chapter":6,"type":"short_answer","concept_ids":["c_suspensive_judgment"],"prompt":"怎样理解不校校之所体现的校勘态度？","explanation":"不轻改正文并不等于不考证。比较后证据不足时，可以保留原文、记出异同及疑问，让后续研究继续核查。","rubric":["指出不轻改原文","说明证据不足时保留异文或存疑","区分不改与不作研究"]}
+  - {"id":"q-ch06-102","chapter":6,"type":"matching","concept_ids":["me_synthesis_collation"],"prompt":"将校勘方法与主要材料入口配对。","explanation":"四法各有材料入口；使用理校尤其要说明推理根据，避免凭今人的语感改书。","pairs":[{"left":"对校","right":"同书异本"},{"left":"本校","right":"同书内部复文"},{"left":"他校","right":"他书引用"},{"left":"理校","right":"语言文理推断"}]}
+  - {"id":"q-ch06-103","chapter":6,"type":"true_false","concept_ids":["c_collation_note"],"prompt":"校勘记只给出改后的字，不必记录底本文字与异文出处。","explanation":"校记需使读者能够追溯材料与判断；至少应交代相关底文、异文及出处，必要时说明取舍。","answer":false}
+  - {"id":"q-ch06-104","chapter":6,"type":"short_answer","concept_ids":["me_duijiao"],"prompt":"比较研究在校勘中的作用是什么？","explanation":"比较帮助发现差异、考察传承并检验取舍。各本可能同源，数量多不能直接证明正确，通顺也不能独立决定原文。","rubric":["比较同书异本及旁证","说明异文与传抄关系","说明多数或通顺不必然正确"]}
   - {id: q-ch06-001, chapter: 6, type: matching, concept_ids: [c_textual_error], prompt: 将现象与讹误类型配对。, pairs: [{left: 原有一字变成形近字, right: 讹}, {left: 少去一句, right: 脱}, {left: 重复抄入一行, right: 衍}, {left: 两段前后颠倒, right: 倒}], explanation: 分类有助于描述症状，但最终处理仍需异本和语境证据。}
   - {id: q-ch06-002, chapter: 6, type: true_false, concept_ids: [c_collation, c_suspensive_judgment], prompt: 校勘可以为了让文句更合今人心意而替古人修改文章。, answer: false, explanation: 校勘旨在恢复古书原貌，不是修改文章；证据不足时应当保留疑问。}
   - {id: q-ch06-003, chapter: 6, type: classification, concept_ids: [me_duijiao, me_tajiao, me_benjiao], prompt: 将材料归入主要校法。, zones: [对校, 他校, 本校], items: [{label: 甲乙两刻本异文, zone: 对校}, {label: 类书所引本句, zone: 他校}, {label: 本书另一章的复文, zone: 本校}], explanation: 不同材料入口可以互相支持，实际判断常需综合使用。}
