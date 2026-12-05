@@ -70,6 +70,9 @@ describe("本地学习档案", () => {
   it("备份草稿及共校记录，但绝不导出云端恢复码或无关网站数据", () => {
     const storage = new MemoryStorage();
     storage.data.set("wxlab-draft-version/reason", JSON.stringify("证据还不充分"));
+    storage.data.set("wxlab-draft-feedback-home/note", JSON.stringify("还没有公开提交"));
+    storage.data.set("wxlab-library-v1", JSON.stringify({notes:{leaf:{text:"版心在折边"}},bookmarks:{},recent:[]}));
+    storage.data.set("wxlab-progress", JSON.stringify({"leaf-hunt":{completed:true,score:3,total:3}}));
     storage.data.set("wxlab-paper-review-ch02-v1", JSON.stringify({ note: "待查" }));
     storage.data.set("wxlab-cloud-credentials", JSON.stringify({ secret: "do-not-export" }));
     storage.data.set("other-app", JSON.stringify("unrelated"));
@@ -81,5 +84,9 @@ describe("本地学习档案", () => {
     const other = new MemoryStorage();
     expect(applyLearningArchive(payload, other)).toBe(true);
     expect(other.getItem("wxlab-draft-version/reason")).toBe(JSON.stringify("证据还不充分"));
+    expect(other.getItem("wxlab-draft-feedback-home/note")).toBe(JSON.stringify("还没有公开提交"));
+    expect(collectLearningArchive(other).library.notes).toEqual(payload.library.notes);
+    expect(collectLearningArchive(other).progress).toEqual(payload.progress);
+    expect(collectLearningArchive(other).paperReviews).toEqual(payload.paperReviews);
   });
 });

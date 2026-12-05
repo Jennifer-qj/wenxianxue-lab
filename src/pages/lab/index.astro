@@ -9,6 +9,7 @@ import EvidenceCalibrationLab from "../../components/EvidenceCalibrationLab";
 import TextualCriticismStudio from "../../components/TextualCriticismStudio";
 import LabDirectory from "../../components/LabDirectory";
 import FragmentCasebook from "../../components/FragmentCasebook";
+import LeafHunt from "../../components/LeafHunt.astro";
 import { getCollection } from "astro:content";
 import { games } from "../../data/site";
 
@@ -23,10 +24,11 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
     <p class="eyebrow">Interactive laboratory · 动手以后再回书上</p>
     <h1 class="display-title">观察古籍，<em>试着作出判断</em></h1>
     <p>纸黄就一定年代久远吗？序跋有纪年就能确定版本吗？从图解练习开始，观察具体位置、提交答案、查看解释，再进入综合材料分析。</p>
-    <div class="hero-actions"><a class="button" href={`${base}booklab/`}>先做古籍图解与自测 →</a><a class="button secondary" href="#lab-directory">按时间和难度选实验 ↓</a></div>
+    <div class="hero-actions"><a class="button" href="#leaf-hunt">先做三分钟原影实验</a><a class="button secondary" href="#lab-directory">按时间和难度选实验</a></div>
   </header>
 
-  <section id="lab-directory" class="directory-section"><div class="container"><LabDirectory baseUrl={base} client:load /></div></section>
+  <div class="container"><LeafHunt /></div>
+  <section id="lab-directory" class="directory-section"><div class="container"><LabDirectory baseUrl={base} client:visible /></div></section>
 
   <section id="fragment-casebook" class="fragment-casebook-section"><div class="container"><FragmentCasebook client:visible /></div></section>
 

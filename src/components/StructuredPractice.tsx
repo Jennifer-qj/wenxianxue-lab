@@ -6,6 +6,7 @@ import { dispatchLocalUpdate, updateLocalRecord, readLocalJson, writeLocalJson }
 
 type Pair = { left: string; right: string };
 type ClassItem = { label: string; zone: string };
+type WrongItem = { id: string; chapter: number; type: string; prompt: string; explanation: string; attempts: number; updatedAt: string };
 export type Quiz = {
   id: string; chapter: number; type: string; prompt: string; explanation: string;
   options?: string[]; answer?: number | boolean | number[]; answers?: Array<number | string>;
@@ -27,7 +28,7 @@ function save(score: number, total: number, chapter: number) {
 }
 
 function updateWrongBook(quiz: Quiz, correct: boolean) {
-  const result = updateLocalRecord<any>(WRONGBOOK_KEY, (wrongBook) => {
+  const result = updateLocalRecord<WrongItem>(WRONGBOOK_KEY, (wrongBook) => {
     if (correct) delete wrongBook[quiz.id];
     else wrongBook[quiz.id] = {
       id: quiz.id, chapter: quiz.chapter, type: quiz.type, prompt: quiz.prompt,
@@ -38,7 +39,7 @@ function updateWrongBook(quiz: Quiz, correct: boolean) {
   if (result.ok) dispatchLocalUpdate();
 }
 
-export default function StructuredPractice({ quizzes }: { quizzes: Quiz[] }) {
+export default function StructuredPractice({ quizzes, library = false }: { quizzes: Quiz[]; library?: boolean }) {
   const [index, setIndex] = useState(0);
   const [responses, setResponses] = useState<Record<string, unknown>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
@@ -65,7 +66,7 @@ export default function StructuredPractice({ quizzes }: { quizzes: Quiz[] }) {
   const quiz = quizzes[index];
   const response = responses[quiz.id];
   const isChecked = checked[quiz.id];
-  const completed = Object.keys(checked).length;
+  const completed = Object.keys(results).length;
   const score = Object.values(results).filter(Boolean).length;
   const answerLevel = answerLevels[quiz.id] ?? "beginner";
   const layeredAnswer = getLayeredAnswer(quiz.id, quiz.explanation, quiz.rubric);
@@ -92,7 +93,7 @@ export default function StructuredPractice({ quizzes }: { quizzes: Quiz[] }) {
     setResults(nextResults);
     setChecked((state) => ({ ...state, [quiz.id]: true }));
     saveProgressEntry(`quiz-${quiz.id}`,{completed:true,score:correct?1:0,total:1,title:quiz.prompt});
-    if (completed + (isChecked ? 0 : 1) === quizzes.length && quizzes.every(item=>item.chapter===quiz.chapter)) save(Object.values(nextResults).filter(Boolean).length, quizzes.length, quiz.chapter);
+    if (!library && Object.keys(nextResults).length === quizzes.length && quizzes.every(item=>item.chapter===quiz.chapter)) save(Object.values(nextResults).filter(Boolean).length, quizzes.length, quiz.chapter);
   }
 
   function toggleList(value: number | string) {
@@ -125,14 +126,14 @@ export default function StructuredPractice({ quizzes }: { quizzes: Quiz[] }) {
     setResults((current) => { const next = { ...current }; delete next[quiz.id]; return next; });
     setSelfDecisions((current) => { const next = { ...current }; delete next[quiz.id]; return next; });
     setSelfChecks((current) => ({ ...current, [quiz.id]: [] }));
-    removeProgressEntry(`ch${String(quiz.chapter).padStart(2, "0")}-structured-practice`);
+    if (!library) removeProgressEntry(`ch${String(quiz.chapter).padStart(2, "0")}-structured-practice`);
   }
 
   return (
     <div className="structured-practice">
       <p className="draft-status" role="status">{draftStatus || "本轮作答会自动保存在此浏览器。"}</p>
       <header>
-        <div><small>第{quiz.chapter === 1 ? "一" : quiz.chapter === 2 ? "二" : quiz.chapter}章综合练习</small><strong>{completed}/{quizzes.length} 已完成 · {score} 得分</strong></div>
+        <div><small>{library ? `题库练习 · 当前为第 ${quiz.chapter} 章` : `第${quiz.chapter}章综合练习`}</small><strong>{completed}/{quizzes.length} 已完成 · {score} 得分</strong></div>
         <div className="practice-progress"><span style={{ width: `${(completed / quizzes.length) * 100}%` }} /></div>
       </header>
       <div className="practice-body">
@@ -159,7 +160,7 @@ export default function StructuredPractice({ quizzes }: { quizzes: Quiz[] }) {
 
           {quiz.type === "short_answer" && <div className="short-answer"><textarea disabled={isChecked} value={String(response ?? "")} onChange={(event) => setResponse(event.target.value)} placeholder="先写下你的判断、依据和结论限度……" />{isChecked && <><section className="layered-answer" aria-labelledby={`answer-${quiz.id}`}><header><div><small>不是唯一标准答案</small><strong id={`answer-${quiz.id}`}>三级参考答案</strong></div><span>先比较思路，再修改自己的表述</span></header><nav aria-label="选择参考答案深度">{(["beginner", "advanced", "research"] as AnswerLevel[]).map((level) => <button key={level} className={answerLevel === level ? "active" : ""} aria-pressed={answerLevel === level} onClick={() => setAnswerLevels((current) => ({ ...current, [quiz.id]: level }))}>{layeredAnswer[level].title}</button>)}</nav><article aria-live="polite"><small>{answerLevel === "beginner" ? "回答核心问题" : answerLevel === "advanced" ? "补足证据与边界" : "把回答推进为可复核的小研究"}</small><p>{layeredAnswer[answerLevel].answer}</p></article></section><div className="rubric-check"><p>逐项核对自己的答案。勾选表示“答案中已经明确做到”，不是标准答案判定。</p>{quiz.rubric!.map((item, rubricIndex) => { const selected = (selfChecks[quiz.id] ?? []).includes(rubricIndex); return <button disabled={Boolean(selfDecisions[quiz.id])} aria-pressed={selected} className={selected ? "selected" : ""} key={item} onClick={() => toggleRubric(rubricIndex)}><span>{selected ? "✓" : "□"}</span>{item}</button>; })}<aside><strong>建议写作骨架</strong><span>判断对象 → 使用证据 → 推理过程 → 反证或缺口 → 有限度结论</span></aside></div></>}{!isChecked && <p>提交后可对照入门、进阶、研究型三层参考答案，再按评分量规自评；简答题不由机器替你判断学术质量。</p>}</div>}
 
-          {!isChecked && quiz.type !== "short_answer" && <button className="submit-answer" disabled={response == null || (Array.isArray(response) && response.length === 0)} onClick={evaluate}>提交判断</button>}
+          {!isChecked && quiz.type !== "short_answer" && <button className="submit-answer" disabled={response == null || (Array.isArray(response) && response.length === 0)} onClick={() => evaluate()}>提交判断</button>}
           {!isChecked && quiz.type === "short_answer" && <button className="submit-answer" disabled={!String(response ?? "").trim()} onClick={() => setChecked((state) => ({ ...state, [quiz.id]: true }))}>查看评分要点</button>}
           {isChecked && quiz.type === "short_answer" && !selfDecisions[quiz.id] && <div className="self-score"><span>已覆盖 {(selfChecks[quiz.id] ?? []).length}/{quiz.rubric!.length} 项</span><button disabled={(selfChecks[quiz.id] ?? []).length < quiz.rubric!.length} onClick={() => decideShortAnswer("pass")}>全部达到，归档</button><button onClick={() => decideShortAnswer("retry")}>保留答案，继续重写</button></div>}
 

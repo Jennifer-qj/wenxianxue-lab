@@ -1,4 +1,6 @@
 items:
+  - {"id":"q-ch02-105","chapter":2,"type":"evidence","concept_ids":["c_thread_binding","c_wrapped_back_binding"],"prompt":"看《钦定书经图说》封面，记录什么证据最能支持现存装帧为线装？","evidence_ids":["封面内侧可辨四处穿线位置","线从孔处绕过封面边缘","馆藏著录为线装","纸张颜色浅","文件第1页就是古书第一叶"],"answer_ids":["封面内侧可辨四处穿线位置","线从孔处绕过封面边缘","馆藏著录为线装"],"explanation":"封面的孔、线和馆藏著录可相互核对。它们说明现存装帧，不能单凭照片确定古书从未重装。可在本站古籍图解查看原影。"}
+  - {"id":"q-ch02-106","chapter":2,"type":"classification","concept_ids":["c_butterfly_binding","c_wrapped_back_binding","c_thread_binding"],"prompt":"一份装帧报告记了三条结构线索。把它们分别放回相应形制。","zones":["蝴蝶装","包背装","线装"],"items":[{"label":"有字面相向折叠，折口一边粘连","zone":"蝴蝶装"},{"label":"书衣包过书背，线不从书衣外可见地贯穿","zone":"包背装"},{"label":"装订一侧可见穿过书衣和书叶的线","zone":"线装"}],"explanation":"这三条描述用于识别典型结构。遇到改装、补配，要记录穿孔、旧粘痕和散叶关系，不凭封面颜色判断。"}
   # 新编练习：根据用户提供的课程期末复习材料考查方向编写。
   - {"id":"q-ch02-101","chapter":2,"type":"single_choice","concept_ids":["c_butterfly_binding"],"prompt":"蝴蝶装辨认时，哪项观察最接近结构证据？","explanation":"应观察书叶的折叠方向和粘连位置。封皮和价格不能代替装帧结构。","options":["有字面相向对折及折缝处粘连","封皮颜色深","书商标价高"],"answer":0}
   - {"id":"q-ch02-102","chapter":2,"type":"true_false","concept_ids":["c_thread_binding"],"prompt":"今天看到的线装形态，必然就是这部书最早的装帧。","explanation":"旧书可能经过重装或改装，需检查书叶、书口、装订痕迹与记录。","answer":false}

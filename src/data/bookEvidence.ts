@@ -8,7 +8,7 @@ export interface Leaf {
   credit: string;
   source: string;
   extra?: { label: string; url: string };
-  spots: { x: number; y: number; label: string; cue: string }[];
+  spots: { x: number; y: number; label: string; cue: string; detail?: [number, number, number, number] }[];
 }
 
 export interface EvidenceStation {
@@ -26,6 +26,51 @@ export interface EvidenceStation {
 }
 
 const mingAnalects = "https://commons.wikimedia.org/wiki/File:NCL-00789-0003_論語集註.pdf";
+const shujing = "https://commons.wikimedia.org/wiki/File:NCL-00224_1_欽定書經圖說.pdf";
+
+export const layoutStation: EvidenceStation = {
+  id: "book-methods",
+  topic: "版式与装帧",
+  title: "沿着折边读一叶书",
+  prompt: "同一部《钦定书经图说》，一张摊开看版式，一张合上看装订。先看整页，再点标注查看真实局部。",
+  leaves: [
+    {
+      id: "shujing-open", title: "摊开看版式 · 《钦定书经图说》",
+      file: "shujing-ncl-00224-leaf04.jpg", width: 1920, height: 1340,
+      alt: "摊开的刻本，右页外缘有一条狭窄的版心，鱼尾下印题名，其下靠近下栏可见叶次四",
+      credit: "《钦定书经图说》第一册，文件第 14 页，右半叶叶次“四”。国家图书馆（台北）藏，索书号 102.2 00224。",
+      source: shujing,
+      extra: { label: "参读：台大图书馆版刻行款介绍", url: "https://www.lib.ntu.edu.tw/events/eastasia/page_010.htm" },
+      spots: [
+        { x: 85.99, y: 44.78, label: "版心", cue: "在右半叶的外缘找窄栏。这里是原印叶对折后的外边，题名、鱼尾和叶次都在这一窄条上。在这张摊开照里，它不在两页画面的正中。", detail: [1490, 392, 320, 365] },
+        { x: 86.85, y: 35.82, label: "单黑鱼尾", cue: "右侧外缘露出一块黑色翼状印记，这是鱼尾在这一半叶上可见的部分；版心沿鱼尾所在的中缝折叠。馆藏著录为单鱼尾。", detail: [1555, 396, 220, 170] },
+        { x: 86.97, y: 74.3, label: "叶码“四”", cue: "顺窄栏向下，靠近下方横线，可读到“四”。它是古书的叶次，不是图像浏览器里的文件第 14 页。", detail: [1555, 902, 220, 170] },
+        { x: 55.5, y: 21.15, label: "双边栏", cue: "看右页版框的左上角：一道较粗的外线和一道较细的内线围住栏内区域。栏框围正文，和版心里的叶次不是同一种信息。", detail: [975, 220, 255, 195] },
+        { x: 50.63, y: 65, label: "摊开的装订侧", cue: "两页之间的接缝位于装订侧，不是这张图里的版心。点“合上看装订”找同一本书的穿线一边。", detail: [851, 740, 248, 210] },
+      ],
+    },
+    {
+      id: "shujing-cover", title: "合上看装订 · 同一册封面",
+      file: "shujing-ncl-00224-cover.jpg", width: 1920, height: 1340,
+      alt: "线装书合上后的封面，右边缘附近可看到四处穿过封面的线",
+      credit: "同一册《钦定书经图说》，文件第 1 页。馆藏著录为线装；图边色卡及馆名水印是数字化时的附加信息。",
+      source: shujing,
+      spots: [
+        { x: 50.7, y: 41.5, label: "穿线处", cue: "封面右边缘内侧，竖线与横线相接处可见穿孔。由上而下沿着这条竖线看，可以数到四处穿线位置。", detail: [873, 454, 242, 206] },
+        { x: 53.6, y: 59.1, label: "绕过装订边的线", cue: "横线从孔处伸向封面右缘。孔与线是当前装订形态的直接证据，但仅凭封面照片，无法判明后世是否重装。", detail: [882, 708, 258, 176] },
+      ],
+    },
+  ],
+  note: "版心属于印在纸上的版式，线孔属于装订。把书合上再打开看，才能分清原印叶的折边、摊开时的中缝和装订边。",
+  chapter: "ch02",
+  link: "读第二章：载体与装帧",
+  task: "观察同一册的摊开图和封面，检查两条容易混淆的判断。",
+  categories: [{ id: "support", label: "原影能支持" }, { id: "no", label: "原影不能支持" }],
+  cards: [
+    { id: "bevel", label: "右半叶外沿的版心处可以读到叶次“四”。", answer: "support", why: "它印在右半叶的外缘窄栏下部，和图像文件的第 14 页是两个编号。" },
+    { id: "first", label: "线孔能证明这部书从初印起就没重装过。", answer: "no", why: "照片证实的是数字化时可见的装订形态，不能单凭眼下的线索反推装订史。" },
+  ],
+};
 
 export const evidenceStations: EvidenceStation[] = [
   {
@@ -63,7 +108,7 @@ export const evidenceStations: EvidenceStation[] = [
         { x: 92, y: 47, label: "拍摄色标", cue: "图右的色块是数字化时放在旁边的色标，不是古书的一部分。" },
       ],
     }],
-    note: "单张照片看不清折口、封面与书脊时，先记下看得见的特征；装帧方式暂不判断。鱼尾、版心和叶码的典型位置，可在页末的教学示意中查看。",
+    note: "单张照片看不清折口、封面与书脊时，先记下看得见的特征；装帧方式暂不判断。可对照上方《钦定书经图说》同一册的摊开照和封面照。",
     chapter: "ch05",
     link: "读第五章：版本",
     task: "把图上看得见的现象，与还不能下的结论分开。",

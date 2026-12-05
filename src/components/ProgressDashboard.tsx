@@ -18,8 +18,8 @@ const names: Record<string, string> = {
   "rare-book-dossier": "古籍鉴定综合案卷",
   "fragment-casebook": "残卷归档调查",
 };
-const gameIds = new Set(["version-detective", "evidence-calibration", "four-fold", "collation-clinic", "carrier-museum", "binding-puzzle", "leishu-congshu", "collation-workbench", "version-stemma"]);
-const totalActivities = 55; // 14 章综合练习 + 14 章研读 + 9 项技能实验 + 15 个案例 + 1 个研究问题工作台 + 2 个跨章案卷
+const gameIds = new Set(["version-detective", "evidence-calibration", "four-fold", "collation-clinic", "carrier-museum", "binding-puzzle", "leishu-congshu", "collation-workbench", "version-stemma", "leaf-hunt"]);
+const totalActivities = 56; // 14 章综合练习 + 14 章研读 + 10 项技能实验 + 15 个案例 + 1 个研究问题工作台 + 2 个跨章案卷
 const chapterTitles = ["文献与文献学", "文献的载体", "文献的形成与流布", "文献的收藏与散佚", "文献的版本", "文献的校勘", "文献目录", "辑佚与辨伪", "类书与丛书", "地方志与家谱", "总集与别集", "出土文献（上）", "出土文献（下）", "敦煌文献"];
 
 function hrefFor(id: string, baseUrl: string) {
@@ -54,7 +54,7 @@ export default function ProgressDashboard({ baseUrl }: { baseUrl: string }) {
   }, []);
 
   const entries = Object.entries(progress).filter(([, item]) => item.completed).sort((a, b) => Date.parse(b[1].updatedAt) - Date.parse(a[1].updatedAt));
-  const completed = entries.length;
+  const completed = entries.filter(([id]) => gameIds.has(id) || /^ch\d{2}-structured-practice$/.test(id) || id.startsWith("deep-ch") || id.startsWith("case-") || ["ch01-research-workbench", "rare-book-dossier", "fragment-casebook"].includes(id)).length;
   const percent = Math.min(100, Math.round(completed / totalActivities * 100));
   const practiceCount = entries.filter(([id]) => id.endsWith("structured-practice")).length;
   const deepCount = entries.filter(([id]) => id.startsWith("deep-ch")).length;
@@ -217,8 +217,8 @@ export default function ProgressDashboard({ baseUrl }: { baseUrl: string }) {
       <div className="mastery-grid">{chapterMastery.map((item) => <a href={`${baseUrl}chapters/${item.token}/`} key={item.token} style={{ "--mastery": `${item.mastery}%` } as React.CSSProperties}><small>第 {item.chapter} 章</small><strong>{item.mastery}%</strong><span>{chapterTitles[item.chapter - 1]}</span><i><b /></i><em>{item.practice ? "练习✓" : "练习—"} · {item.deep ? "研读✓" : "研读—"} · {item.chapterCase ? "案例✓" : "案例—"}</em></a>)}</div>
       <p className="mastery-note">掌握度为本地学习指标：综合练习占 55%，深度研读占 25%，章节案例占 20%；未订正错题会适度扣分。它不是学术能力认证。</p>
     </section>
-    <LearningPortfolio baseUrl={baseUrl} progress={progress} />
     <CloudArchivePanel />
+      <LearningPortfolio baseUrl={baseUrl} progress={progress} />
     <section className="wrongbook-panel">
       <header><div><p className="mini-label">Wrong book</p><h2>错题本</h2></div><strong>{wrongItems.length}</strong></header>
       {wrongItems.length ? wrongItems.slice(0, 8).map((item) => <article key={item.id}><div><small>第 {item.chapter} 章 · {item.type} · 错误 {item.attempts} 次 {dueItems.some((due) => due.id === item.id) ? "· 今日应复习" : "· 等待间隔复习"}</small><h3>{item.prompt}</h3><p>{item.explanation}</p></div><a href={`${baseUrl}chapters/ch${String(item.chapter).padStart(2, "0")}/#check`}>返回重做 →</a></article>) : <p className="wrong-empty">暂时没有错题。答错的结构化题目会自动进入这里；重新答对后自动移出。</p>}

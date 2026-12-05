@@ -1,16 +1,16 @@
 ---
-import { evidenceStations } from '../data/bookEvidence';
+import { evidenceStations, layoutStation } from '../data/bookEvidence';
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const stations = [layoutStation, ...evidenceStations];
 ---
 
 <nav class="evidence-jump" aria-label="古籍图解目录">
-  {evidenceStations.map((station, i) => (
-    <a href={`#${station.id}`}><span>0{i + 1}</span><strong>{station.topic}</strong><small>{['比较写本与刻本', '分清书影和著录', '辨别异文与注音'][i]}</small></a>
+  {stations.map((station, i) => (
+    <a href={`#${station.id}`}><span>0{i + 1}</span><strong>{station.topic}</strong><small>{['在原影上找鱼尾和线孔', '比较写本与刻本', '分清书影和著录', '辨别异文与注音'][i]}</small></a>
   ))}
-  <a href="#book-methods"><span>04</span><strong>版式示意</strong><small>鱼尾、版心与自测</small></a>
 </nav>
 
-{evidenceStations.map((station, n) => (
+{stations.map((station, n) => (
   <section id={station.id} class="evidence-station" aria-labelledby={`title-${station.id}`}>
     <header>
       <p class="eyebrow">0{n + 1} · {station.topic}</p>
@@ -35,7 +35,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
             </div>
             <div class="leaf-viewport" data-viewport id={`image-${leaf.id}`}>
               <div class="leaf-sheet" style={`--ratio:${leaf.width / leaf.height}`}>
-                <img src={`${base}images/${leaf.file}`} width={leaf.width} height={leaf.height} alt={leaf.alt} loading="lazy" decoding="async" />
+                <img src={`${base}images/${leaf.file}`} width={leaf.width} height={leaf.height} alt={leaf.alt} loading={leaf.id === 'shujing-open' ? 'eager' : 'lazy'} decoding="async" />
                 {leaf.spots.map((spot, i) => (
                   <button type="button" class="evidence-dot" hidden data-marker={i} aria-pressed="false"
                     aria-label={`标注 ${i + 1}：${spot.label}`} aria-controls={`caption-${leaf.id}-${i}`}
@@ -50,7 +50,13 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
                 ))}
               </div>
               <div class="spot-reading" aria-live="polite" aria-atomic="true">
-                {leaf.spots.map((spot, i) => <p data-description={i} id={`caption-${leaf.id}-${i}`}><b>{spot.label}：</b>{spot.cue}</p>)}
+                {leaf.spots.map((spot, i) => <div data-description={i} id={`caption-${leaf.id}-${i}`}>
+                  {spot.detail && <svg class="leaf-detail" viewBox={spot.detail.join(' ')} role="img" aria-label={`馆藏书影局部：${spot.label}`}>
+                    <image href={`${base}images/${leaf.file}`} width={leaf.width} height={leaf.height} />
+                    <circle cx={leaf.width * spot.x / 100} cy={leaf.height * spot.y / 100} r="19" fill="none" stroke="#992f1f" stroke-width="1.6" />
+                  </svg>}
+                  <p><b>{spot.label}：</b>{spot.cue}</p>
+                </div>)}
               </div>
               <p class="leaf-credit">{leaf.credit}</p>
               <div class="leaf-links">
@@ -224,6 +230,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
   .spot-picker button[aria-pressed="true"], .leaf-switch button[aria-pressed="true"] { color: #fff8eb; background: #813426; border-color: #813426; }
   .spot-reading { margin-top: .7rem; line-height: 1.63; }
   .spot-reading p, .leaf-credit { margin: .35rem 0; }
+  .leaf-detail { display: block; width: min(100%, 19rem); max-height: 12rem; margin: .5rem 0; background: #eadfca; border: 1px solid #978978; }
   .leaf-credit, .leaf-links { color: #524e45; font-size: .88rem; }
   .evidence-desk { display: grid; gap: 1rem; }
   .evidence-note { background: #f2eadc; border-inline-start: 3px solid #a04936; padding: .8rem 1rem; }
@@ -239,9 +246,17 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
   .evidence-actions button[type="submit"] { background: #25342e; border-color: #25342e; color: #fff8eb; }
   .evidence-form .evidence-status { margin: .5rem 0 0; color: #454c42; font-size: .92rem; }
   [hidden] { display: none !important; }
+  #book-methods { background: #f7f1e6; }
+  #book-methods > .evidence-grid { grid-template-columns: minmax(0, 1fr); }
+  #book-methods .evidence-desk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 851px) {
+    #book-methods .evidence-leaf { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+    #book-methods .leaf-toolbar { grid-column: 1 / -1; }
+  }
   @media (max-width: 850px) {
     .evidence-grid { grid-template-columns: 1fr; }
     .leaf-viewport { --plate-height: 27rem; }
+    #book-methods .evidence-desk { grid-template-columns: 1fr; }
   }
   @media (max-width: 620px) {
     .evidence-jump { grid-template-columns: repeat(2, minmax(0, 1fr)); }

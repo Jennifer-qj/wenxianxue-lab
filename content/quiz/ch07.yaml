@@ -1,4 +1,6 @@
 items:
+  - {"id":"q-ch07-105","chapter":7,"type":"short_answer","concept_ids":["c_bibliographic_abstract","c_bibliographic_entry"],"prompt":"用两个具体功能说明解题与单列题名有何不同。","rubric":["区分书名、卷数等识别字段与目录说明","说明解题可交代内容、作者或学术源流","说明不是所有目录都有解题"],"explanation":"单列题名主要回答‘是哪一书’；解题还可帮助理解该书讲什么、从哪一学术传统来、与其他书有何异同。"}
+  - {"id":"q-ch07-106","chapter":7,"type":"short_answer","concept_ids":["c_bibliographic_abstract","c_bibliographic_entry"],"prompt":"以两部同类专书为例，说明“辨章学术，考镜源流”比排先后、列篇名多做了什么。","rubric":["说明通过类目和比较辨明学术分野","说明可追溯承继、异同及流变","给出能实际查证的线索，如序跋、提要或同类著作"],"explanation":"章学诚强调在组织书目时辨明各家学术异同，并由流溯源。类目和叙述都可参与这一工作，不能只复述书单。"}
   # 新编练习：根据用户提供的课程期末复习材料考查方向编写。
   - {"id":"q-ch07-101","chapter":7,"type":"short_answer","concept_ids":["c_bibliographic_abstract"],"prompt":"目录中的解题通常帮助读者了解哪些信息？","explanation":"解题在著录基础上介绍内容及学术位置，可涉及作者、成书、源流与评价。详略和项目随目录体例变化。","rubric":["概括内容","说明作者或成书线索","涉及学术源流及价值","指出不同目录体例有差异"]}
   - {"id":"q-ch07-102","chapter":7,"type":"short_answer","concept_ids":["c_bibliography"],"prompt":"结合分类和提要，说明辨章学术、考镜源流的含义。","explanation":"目录学通过分类、著录和解题辨明学术门类，考察著作及学术的发展脉络。回答应落在具体目录工作上。","rubric":["说明区分学术类别","说明考察学术发展源流","联系目录分类提要的实际工作"]}

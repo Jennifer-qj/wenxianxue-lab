@@ -1,0 +1,131 @@
+---
+import { layoutStation } from '../data/bookEvidence';
+const [open, cover] = layoutStation.leaves;
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const steps = [
+  { id: 'tail', label: '圈出单黑鱼尾', leaf: open, spot: open.spots[1], hint: '要找一个墨黑、斜切的印记；先确定右半叶的外缘。' },
+  { id: 'number', label: '圈出叶次“四”', leaf: open, spot: open.spots[2], hint: '顺着右半叶外缘向下找，不要选扫描色卡上的数字。' },
+  { id: 'sew', label: '找出一处穿线孔', leaf: cover, spot: cover.spots[0], hint: '封面右边，竖线与横线相接的位置。' },
+];
+---
+<section class="hunt" id="leaf-hunt" aria-labelledby="hunt-title" data-hunt>
+  <div>
+    <p class="eyebrow">入门实验 · 约三分钟</p>
+    <h2 id="hunt-title">在原影上圈出三处证据</h2>
+    <p>在书影上点一下，移动圈记后再交卷。每一步可反复尝试；交卷后会显示应该看哪里、为什么。</p>
+    <p><a href={`${base}booklab/#book-methods`}>先看这册书的图解</a> · <a href={open.source} rel="noreferrer" target="_blank">查看馆藏书影来源</a></p>
+  </div>
+  <noscript><p>此练习需要 JavaScript；即使不开启，也可使用上面的图解。</p></noscript>
+  <div hidden data-hunt-body>
+    {steps.map(({id,label,leaf,spot,hint}, i) => (
+      <article data-hunt-step={id} data-x={spot.x} data-y={spot.y} hidden>
+        <h3>第 {i + 1} 步，共 {steps.length} 步 · {label}</h3>
+        <div class="hunt-image" data-hunt-image role="group" aria-label="书影定位；键盘用户可用下方方向键控制圈记">
+          <img src={`${base}images/${leaf.file}`} width={leaf.width} height={leaf.height} alt={leaf.alt} draggable="false" loading="lazy" />
+          <span class="hunt-mark" data-attempt hidden aria-hidden="true"></span>
+          <span class="hunt-mark hunt-answer" style={`--x:${spot.x}%;--y:${spot.y}%`} data-target hidden aria-hidden="true"></span>
+        </div>
+        <details><summary>需要提示？</summary><p>{hint}</p><div class="hunt-tools" role="group" aria-label="用键盘移动圈记">
+          <button type="button" data-nudge="-5,0" aria-label="左移">←</button><button type="button" data-nudge="0,-5" aria-label="上移">↑</button><button type="button" data-nudge="0,5" aria-label="下移">↓</button><button type="button" data-nudge="5,0" aria-label="右移">→</button>
+        </div><p>首次移动会从图中央开始。</p></details>
+        <p data-explanation hidden><strong>{spot.label}。</strong>{spot.cue}</p>
+      </article>
+    ))}
+    <div class="hunt-tools">
+      <button class="button" type="button" data-submit disabled>检查我的圈记</button>
+      <button type="button" data-retry hidden>本步再试</button>
+      <button class="button" type="button" data-next hidden>下一处</button>
+      <button type="button" data-restart hidden>从头再练</button>
+    </div>
+    <p role="status" data-hunt-status></p>
+  </div>
+</section>
+<script>
+  import { readLocalJson, writeLocalJson } from '../lib/localData';
+  import { saveProgressEntry } from '../lib/progressArchive';
+
+  const root = document.querySelector<HTMLElement>('[data-hunt]');
+  if (root) {
+    const key = 'wxlab-draft-leaf-hunt-v1';
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-hunt-step]')];
+    const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const submit = get<HTMLButtonElement>('[data-submit]');
+    const retry = get<HTMLButtonElement>('[data-retry]');
+    const next = get<HTMLButtonElement>('[data-next]');
+    const restart = get<HTMLButtonElement>('[data-restart]');
+    const status = get<HTMLElement>('[data-hunt-status]');
+    const saved = readLocalJson<number>(key, 0);
+    let i = Number.isInteger(saved) ? Math.max(0, Math.min(steps.length, saved)) : 0;
+    let point: {x: number; y: number} | undefined;
+    let scored = false;
+    const update = (announce = false) => {
+      steps.forEach((step, n) => {
+        step.hidden = n !== i;
+        const attempt = step.querySelector<HTMLElement>('[data-attempt]')!;
+        attempt.hidden = !point || n !== i;
+        if (point && n === i) {
+          attempt.style.setProperty('--x', `${point.x}%`);
+          attempt.style.setProperty('--y', `${point.y}%`);
+        }
+        step.querySelector<HTMLElement>('[data-target]')!.hidden = n !== i || !scored;
+        step.querySelector<HTMLElement>('[data-explanation]')!.hidden = n !== i || !scored;
+      });
+      const done = i >= steps.length;
+      submit.hidden = done || scored;
+      submit.disabled = !point;
+      next.hidden = !scored || done;
+      retry.hidden = !scored || done;
+      restart.hidden = !done;
+      if (done) status.textContent = '已完成三处定位。回到图解复看，或从头再做。';
+      else if (announce) status.textContent = point ? `圈记在横向 ${Math.round(point.x)}%、纵向 ${Math.round(point.y)}%，可继续调整。` : '';
+    };
+    get<HTMLElement>('[data-hunt-body]').hidden = false;
+    steps.forEach((step) => {
+      step.querySelector<HTMLElement>('[data-hunt-image]')!.addEventListener('click', (event) => {
+        if (scored) return;
+        const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+        point = {x:(event.clientX - r.left) * 100 / r.width, y:(event.clientY - r.top) * 100 / r.height};
+        update(true);
+      });
+      step.querySelectorAll<HTMLButtonElement>('[data-nudge]').forEach((button) => button.addEventListener('click', () => {
+        if (scored) return;
+        const [x, y] = button.dataset.nudge!.split(',').map(Number);
+        point = {x:Math.max(0,Math.min(100,(point?.x ?? 50)+x)), y:Math.max(0,Math.min(100,(point?.y ?? 50)+y))};
+        update(true);
+      }));
+    });
+    submit.addEventListener('click', () => {
+      if (!point || !steps[i]) return;
+      const {x, y} = steps[i].dataset;
+      const correct = Math.abs(point.x - Number(x)) <= 4.5 && Math.abs(point.y - Number(y)) <= 6;
+      scored = true;
+      update();
+      next.hidden = !correct;
+      status.textContent = correct ? '位置找对了，绿色框标出了证据。' : '红圈是你的选择，绿框是原影上的证据。看提示后再试一次。';
+      (correct ? next : retry).focus();
+    });
+    retry.addEventListener('click', () => { scored = false; update(true); submit.focus(); });
+    next.addEventListener('click', () => {
+      i += 1; point = undefined; scored = false;
+      const stored = writeLocalJson(key, i).ok;
+      if (i === steps.length) saveProgressEntry('leaf-hunt', { completed:true, score:3, total:3, title:'古籍原影定位实验' });
+      update(true);
+      if (!stored) status.textContent += ' 浏览器未能保存进度。';
+    });
+    restart.addEventListener('click', () => { i = 0; writeLocalJson(key, i); update(true); });
+    update();
+  }
+</script>
+<style>
+  .hunt { margin-block: 2rem; padding: clamp(1rem,3vw,2rem); background:#f7f1e6; border:1px solid #d6cbbd; scroll-margin-top:7rem; }
+  .hunt h2 { font-size:clamp(1.7rem,3vw,2.7rem); margin: .25rem 0; }
+  .hunt-image { position:relative; display:block; width:min(100%,48rem); cursor:crosshair; }
+  .hunt-image img { width:100%; height:auto; display:block; }
+  .hunt-mark { position:absolute; left:var(--x); top:var(--y); border:3px solid #bf3421; background:#fff3; width:7%; aspect-ratio:1; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; box-shadow:0 0 0 1px #fff; }
+  .hunt-answer { border-color:#285c40; border-radius:0; border-style:dashed; }
+  .hunt details { margin:.75rem 0; }
+  .hunt summary { cursor:pointer; }
+  .hunt-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.75rem; }
+  .hunt-tools button:not(.button) { background:#fffaf1; border:1px solid #8b7968; border-radius:.25rem; padding:.45rem .75rem; font:inherit; cursor:pointer; }
+  [hidden] { display:none!important; }
+</style>

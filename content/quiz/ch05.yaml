@@ -1,4 +1,6 @@
 items:
+  - {"id":"q-ch05-105","chapter":5,"type":"short_answer","concept_ids":["c_rare_book","c_version_evidence"],"prompt":"甲本刊刻较早却残缺，乙本稍晚但保存了可补甲本脱文的材料。能否只据刊刻时间判断善本？说明理由。","rubric":["说明年代只是判断因素之一","比较稀见性、完整程度与保存异文的价值","区分版本整体价值和当前研究需要"],"explanation":"善本不是‘越早越好’的价格标签。较晚本仍可能保存有用文字或版刻特征；应给出判断所用的标准和实际证据。"}
+  - {"id":"q-ch05-106","chapter":5,"type":"true_false","concept_ids":["c_blockprint","me_catalog_comparison"],"prompt":"馆藏将一件书著录为某本的翻刻本，所据版的年代可以直接写成本件的刷印年代。","answer":false,"explanation":"所据版的年代与翻刻、刷印年代不一定相同。应按馆藏原著录写清版本关系，并结合牌记、刻工或其他材料复查本件年代。"}
   # 新编练习：根据用户提供的课程期末复习材料考查方向编写。
   - {"id":"q-ch05-101","chapter":5,"type":"short_answer","concept_ids":["c_rare_book"],"prompt":"解释善本时，为什么不能只说年代早？","explanation":"年代是评价因素之一，仍需说明版本、校勘、完整性或稀见性等具体价值，不能把早直接等同于善。","rubric":["说明善本判断有具体标准","提到校勘学术或稀见价值","区分一般概念与具体本子评价"]}
   - {"id":"q-ch05-102","chapter":5,"type":"true_false","concept_ids":["me_layout_analysis"],"prompt":"只看一叶书的鱼尾形态，就能唯一确定它的刻印朝代。","explanation":"鱼尾等版式特征是比较线索，需结合序跋、牌记、刻工、避讳等材料。","answer":false}

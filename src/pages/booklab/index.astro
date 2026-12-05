@@ -1,25 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BookEvidence from '../../components/BookEvidence.astro';
-import BookExplorer from '../../components/BookExplorer';
 ---
 <BaseLayout title="古籍图解" description="看真实书影，比较写本与刻本，读馆藏目录与校勘记，再动手判断。" active="lab">
   <header class="container public-intro">
     <p class="eyebrow">古籍入门 · 书影与练习</p>
     <h1>版本、目录与校勘，<em>从一叶书开始</em></h1>
-    <p>点击书影上的数字，看看一条栏线、一方朱印和一句校语各能说明什么。每组图后都有可重做的练习。第一次见到鱼尾、版心这些词，也可以先看版式示意。</p>
+    <p>先在《钦定书经图说》的原影上找鱼尾、叶码和线孔，再看写本、馆藏目录与一条真实校记。每处都有原图定位、释读与出处。</p>
   </header>
   <div class="container">
     <BookEvidence />
-    <section id="book-methods" aria-labelledby="book-methods-title">
-      <p class="eyebrow">04 · 版式示意</p>
-      <h2 id="book-methods-title">找一找鱼尾、版心和叶码</h2>
-      <p>下方是本站绘制的示意图，不是上面书影的描摹。不同古籍的版式并不相同。看图之后可用六题自测巩固。</p>
-      <BookExplorer client:load />
-    </section>
   </div>
 </BaseLayout>
-<style>
-  #book-methods { scroll-margin-top: 7rem; margin-bottom: 4rem; }
-  #book-methods > p:last-of-type { margin-bottom: 1rem; }
-</style>

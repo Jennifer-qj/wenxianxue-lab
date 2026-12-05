@@ -214,7 +214,7 @@ describe("公开项目成熟度门禁", () => {
     expect(read("content/reviews/ch02.yaml")).toContain("review_priority: P0");
     expect(read("content/reviews/ch03.yaml")).toContain("review_priority: P0");
     expect(read("content/reviews/ch04.yaml")).toContain("review_priority: P0");
-    expect(read("src/pages/audit/index.astro")).toContain("第二至十四章终审均已排队");
+    expect(read("src/pages/audit/index.astro")).toContain("文字稿抽查与原页核验分别记录");
     expect(review).toContain("文字稿预对读 · 待纸本终审");
     expect(review).toContain("record.evidence_note");
     expect(read("src/data/community.ts")).toContain("只记录已经公开讨论并完成处理");
@@ -334,7 +334,7 @@ describe("公开项目成熟度门禁", () => {
     expect(progress).toContain("exportMarkdownReport");
     expect(progress).toContain("文献学实验室 · 我的学习报告");
     expect(progress).toContain("{gameCount}/9");
-    expect(read("src/consts.ts")).toContain('version: "0.17.0"');
+    expect(read("src/consts.ts")).toContain('version: "0.18.0"');
   });
 
   it("十四章提供预计用时、任务地图、章末复盘与成果导出", () => {
@@ -352,7 +352,7 @@ describe("公开项目成熟度门禁", () => {
     expect(progress).toContain("chapterJourneys");
     expect(progress).toContain("ARCHIVE_VERSION");
     expect(progress).toContain("{gameCount}/9");
-    expect(progress).toContain("const totalActivities = 55");
+    expect(progress).toContain("const totalActivities = 56");
   });
 
   it("将十四章本地记录整理成可解释、可导出的个人成果册", () => {
