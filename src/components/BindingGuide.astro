@@ -14,6 +14,11 @@ const videos = [
   {tag:'目录 · 第 4 集', creator:'昊昊哥哥讲文学', title:'文献学常识十五讲：目录学的功用与《汉书·艺文志》',url:'https://www.bilibili.com/video/BV1AR4y1h7df/?p=4',watch:'试着说出传统目录除了“查书名”以外还能做什么。',back:'比较书影与目录',anchor:'#catalog-record'},
   {tag:'校勘 · 第 11 集', creator:'昊昊哥哥讲文学', title:'文献学常识十五讲：校勘学',url:'https://www.bilibili.com/video/BV1AR4y1h7df/?p=11',watch:'把“记录文字不同”和“决定改不改字”当作两件事。',back:'读一条真实校记',anchor:'#collation-note'},
 ];
+const methodCards = [
+  {topic:"版本",title:"从栏线推不出年代",reference:"#read-leaf",task:"把《旧五代史》写本和《论语集注》刻本各记两项看得见的特征，再写一项照片不能证明的事。",solution:"可以并记两本都有栏框、所用颜色不同。不要据颜色判刻印时代。若需要确定某个本子的刊刻年代，还应查卷端、序跋或牌记，再与著录比较。"},
+  {topic:"目录",title:"写一条能让同学找到书的记录",reference:"#catalog-record",task:"用《论语集注》的馆藏说明写一条短记录：题名、责任者、版本、馆藏和索书号。另列一条仅在照片里看得到的特征。",solution:"《论语集注》，朱熹集注，明翻刻正统十二年司礼监刊本，国家图书馆（台北）藏，108.32 00789-0003。另记：所见书叶左面右上方有朱色印记。印主本图读不清；馆名水印不当作钤印。"},
+  {topic:"校勘",title:"把异文、读音和处理意见分开",reference:"#collation-note",task:"读《四部备要》本《论语注疏》校勘记，试写一条短笺。先记正文与他本的写法，再记《释文》说的是字还是音。",solution:"可写：正文「不亦說乎」，据所见校记，皇本「說」作「悅」；校记另引《釋文》作音读说明。暂不据此改字。这里读到的是校勘记对皇本的转述，并非直接对读皇本原页。"},
+];
 ---
 <section id="bindings" class="public-panel binding-guide" aria-labelledby="binding-title">
   <p class="eyebrow">古籍图解 · 装帧对照</p><h2 id="binding-title">折在哪里，书就怎样打开</h2>
@@ -34,6 +39,11 @@ const videos = [
     <figcaption><strong>原影对照 · 敦煌《金刚经》卷首</strong><p>右边是卷首插图，左边接着经文。图文沿一个方向展开，与册页反复翻动不同。照片只是卷首局部，没有展示整卷或轴具；全卷原貌请看馆藏数字图像。</p><a href="https://idp.bl.uk/collection/51FDAEAFB4A24E2E9981692A98130BC8/" target="_blank" rel="noreferrer">大英图书馆 · Or.8210/P.2</a> · <a href="https://commons.wikimedia.org/wiki/File:Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_(868),_frontispiece_and_text_-_BL_Or._8210-P.2.jpg" target="_blank" rel="noreferrer">图像权利：CC0</a></figcaption>
   </figure>
   <p>核对术语可参读<a href="https://www.nlc.cn/migrated/pcab.nlc.cn/gjbhzs/bm/201412/P020150309516939790893.pdf#page=7" target="_blank" rel="noreferrer">国家图书馆公布的古籍著录规则术语</a>。函套是用来护书的装具，不是书叶本身的装订方式。</p>
+</section>
+
+<section id="method-cards" class="public-panel binding-guide" aria-labelledby="method-title">
+  <p class="eyebrow">版本 · 目录 · 校勘</p><h2 id="method-title">把观察写成别人能复查的记录</h2>
+  <ol class="video-shelf">{methodCards.map(card=><li><small>{card.topic}</small><h3>{card.title}</h3><p>{card.task}</p><a href={card.reference}>查看所用书影</a><details><summary>写好后对照示例</summary><p>{card.solution}</p></details></li>)}</ol>
 </section>
 
 <section id="video-shelf" class="public-panel binding-guide" aria-labelledby="video-title">
