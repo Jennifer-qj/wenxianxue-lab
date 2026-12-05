@@ -13,6 +13,7 @@ export default function WelcomeGuide({ baseUrl }: { baseUrl: string }) {
     if (welcomeMode === "0") return;
     if (window.location.pathname.endsWith("/tour/")) return;
     const replay = welcomeMode === "1";
+    if (!replay && window.location.pathname.endsWith("/booklab/")) return;
     if (replay || !window.localStorage.getItem(STORAGE_KEY)) setOpen(true);
   }, []);
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function WelcomeGuide({ baseUrl }: { baseUrl: string }) {
       <button ref={closeRef} className="welcome-close" onClick={close} aria-label="关闭首次访问引导">×</button>
       <p className="eyebrow">WELCOME · 首次访问</p>
       <h2 id="welcome-title">你想怎样进入文献学？</h2>
-      <p id="welcome-description" className="welcome-lead">这里不是在线电子书。请选择一种方式开始；你的学习记录只保存在当前浏览器，不要求登录，也不建立用户画像。</p>
+      <p id="welcome-description" className="welcome-lead">可以从一条学习路线、一个概念或一次实验开始。不用登录，学习记录默认保存在当前浏览器，也可自行开启云备份。</p>
       <div className="welcome-routes">
         <a href={`${baseUrl}paths/intro/`} onClick={close}><small>01 · 系统学习</small><strong>我第一次学文献学</strong><span>从导论路径开始，依次读、练、回看。</span><b>进入入门路线 →</b></a>
         <a href={`${baseUrl}concepts/`} onClick={close}><small>02 · 带着问题来</small><strong>我想查一个概念</strong><span>从全书概念索引和关系网络进入。</span><b>打开概念词典 →</b></a>

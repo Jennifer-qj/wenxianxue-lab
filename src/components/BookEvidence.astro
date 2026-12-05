@@ -1,0 +1,252 @@
+---
+import { evidenceStations } from '../data/bookEvidence';
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+---
+
+<nav class="evidence-jump" aria-label="古籍图解目录">
+  {evidenceStations.map((station, i) => (
+    <a href={`#${station.id}`}><span>0{i + 1}</span><strong>{station.topic}</strong><small>{['比较写本与刻本', '分清书影和著录', '辨别异文与注音'][i]}</small></a>
+  ))}
+  <a href="#book-methods"><span>04</span><strong>版式示意</strong><small>鱼尾、版心与自测</small></a>
+</nav>
+
+{evidenceStations.map((station, n) => (
+  <section id={station.id} class="evidence-station" aria-labelledby={`title-${station.id}`}>
+    <header>
+      <p class="eyebrow">0{n + 1} · {station.topic}</p>
+      <h2 id={`title-${station.id}`}>{station.title}</h2>
+      <p>{station.prompt}</p>
+    </header>
+
+    <div class="evidence-grid">
+      <div class="evidence-gallery" data-gallery>
+        {station.leaves.length > 1 && (
+          <div class="leaf-switch" role="group" aria-label="选择对照书影" hidden data-leaf-switch>
+            {station.leaves.map((leaf, i) => (
+              <button type="button" aria-controls={`leaf-${leaf.id}`} aria-pressed={i === 0} data-leaf-choice={leaf.id}>{leaf.title.split(' · ')[0]}</button>
+            ))}
+          </div>
+        )}
+        {station.leaves.map((leaf) => (
+          <figure id={`leaf-${leaf.id}`} class="evidence-leaf" data-leaf={leaf.id}>
+            <div class="leaf-toolbar">
+              <strong>{leaf.title}</strong>
+              <button type="button" hidden data-zoom aria-pressed="false" aria-controls={`image-${leaf.id}`}>放大书影</button>
+            </div>
+            <div class="leaf-viewport" data-viewport id={`image-${leaf.id}`}>
+              <div class="leaf-sheet" style={`--ratio:${leaf.width / leaf.height}`}>
+                <img src={`${base}images/${leaf.file}`} width={leaf.width} height={leaf.height} alt={leaf.alt} loading="lazy" decoding="async" />
+                {leaf.spots.map((spot, i) => (
+                  <button type="button" class="evidence-dot" hidden data-marker={i} aria-pressed="false"
+                    aria-label={`标注 ${i + 1}：${spot.label}`} aria-controls={`caption-${leaf.id}-${i}`}
+                    style={`--x:${spot.x}%;--y:${spot.y}%`}>{i + 1}</button>
+                ))}
+              </div>
+            </div>
+            <figcaption>
+              <div class="spot-picker" role="group" aria-label="查看书影标注" hidden data-spot-picker>
+                {leaf.spots.map((spot, i) => (
+                  <button type="button" data-marker={i} aria-pressed="false" aria-controls={`caption-${leaf.id}-${i}`}>{i + 1} · {spot.label}</button>
+                ))}
+              </div>
+              <div class="spot-reading" aria-live="polite" aria-atomic="true">
+                {leaf.spots.map((spot, i) => <p data-description={i} id={`caption-${leaf.id}-${i}`}><b>{spot.label}：</b>{spot.cue}</p>)}
+              </div>
+              <p class="leaf-credit">{leaf.credit}</p>
+              <div class="leaf-links">
+                <a href={leaf.source} target="_blank" rel="noreferrer">整册书影与权利说明 ↗</a>
+                {leaf.extra && <a href={leaf.extra.url} target="_blank" rel="noreferrer">{leaf.extra.label} ↗</a>}
+              </div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="evidence-desk">
+        <aside class="evidence-note"><h3>读图提示</h3><p>{station.note}</p><a href={`${base}chapters/${station.chapter}/`}>{station.link} →</a></aside>
+        <form class="evidence-form" data-evidence-form={station.id}>
+          <h3>动手归类</h3>
+          <p>{station.task}</p>
+          {station.cards.map((card) => (
+            <div class="evidence-card">
+              <label for={`${station.id}-${card.id}`}>{card.label}</label>
+              <select name={card.id} id={`${station.id}-${card.id}`} data-card data-answer={card.answer} aria-describedby={`feedback-${station.id}-${card.id}`} required>
+                <option value="">选择一类</option>
+                {station.categories.map((category) => <option value={category.id}>{category.label}</option>)}
+              </select>
+              <p class="card-feedback" data-feedback id={`feedback-${station.id}-${card.id}`} hidden>
+                <strong data-result></strong> {card.why}
+              </p>
+            </div>
+          ))}
+          <div class="evidence-actions" hidden data-form-actions>
+            <button type="submit">查看判断依据</button>
+            <button type="button" data-start-over>重做</button>
+          </div>
+          <p class="evidence-status" role="status" data-form-status></p>
+          <noscript><p>开启 JavaScript 后可提交练习。书影与标注仍可阅读。</p></noscript>
+        </form>
+      </div>
+    </div>
+  </section>
+))}
+
+<script>
+  import { readLocalJson, writeLocalJson } from '../lib/localData';
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const chooseLeaf = [...gallery.querySelectorAll<HTMLButtonElement>('[data-leaf-choice]')];
+    const leaves = [...gallery.querySelectorAll<HTMLElement>('[data-leaf]')];
+    if (chooseLeaf.length) {
+      const show = (id: string) => {
+        leaves.forEach((leaf) => { leaf.hidden = leaf.dataset.leaf !== id; });
+        chooseLeaf.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.leafChoice === id));
+        });
+      };
+      gallery.querySelector<HTMLElement>('[data-leaf-switch]')!.hidden = false;
+      chooseLeaf.forEach((button) => button.addEventListener('click', () => show(button.dataset.leafChoice!)));
+      show(chooseLeaf[0].dataset.leafChoice!);
+    }
+
+    leaves.forEach((leaf) => {
+      const markers = [...leaf.querySelectorAll<HTMLButtonElement>('[data-marker]')];
+      const notes = [...leaf.querySelectorAll<HTMLElement>('[data-description]')];
+      const viewport = leaf.querySelector<HTMLElement>('[data-viewport]')!;
+      const zoom = leaf.querySelector<HTMLButtonElement>('[data-zoom]')!;
+      let active = '0';
+
+      const centerOnMark = () => {
+        if (zoom.getAttribute('aria-pressed') !== 'true') return;
+        const dot = leaf.querySelector<HTMLElement>(`.evidence-dot[data-marker="${active}"]`)!;
+        const bounds = viewport.getBoundingClientRect();
+        const mark = dot.getBoundingClientRect();
+        viewport.scrollTo(
+          viewport.scrollLeft + mark.left + mark.width / 2 - bounds.left - viewport.clientWidth / 2,
+          viewport.scrollTop + mark.top + mark.height / 2 - bounds.top - viewport.clientHeight / 2,
+        );
+      };
+
+      const select = (index: string) => {
+        active = index;
+        markers.forEach((marker) => marker.setAttribute('aria-pressed', String(marker.dataset.marker === index)));
+        notes.forEach((note) => { note.hidden = note.dataset.description !== index; });
+      };
+      leaf.querySelector<HTMLElement>('[data-spot-picker]')!.hidden = false;
+      markers.forEach((marker) => {
+        marker.hidden = false;
+        marker.addEventListener('click', () => { select(marker.dataset.marker!); centerOnMark(); });
+      });
+      zoom.hidden = false;
+      zoom.addEventListener('click', () => {
+        const zoomed = zoom.getAttribute('aria-pressed') === 'false';
+        zoom.setAttribute('aria-pressed', String(zoomed));
+        zoom.textContent = zoomed ? '恢复整页' : '放大书影';
+        viewport.classList.toggle('is-zoomed', zoomed);
+        if (zoomed) centerOnMark();
+        else viewport.scrollTo(0, 0);
+      });
+      select(active);
+    });
+  });
+
+  document.querySelectorAll<HTMLFormElement>('[data-evidence-form]').forEach((form) => {
+    const key = `wxlab-draft-book-evidence/${form.dataset.evidenceForm}`;
+    const cards = [...form.querySelectorAll<HTMLSelectElement>('[data-card]')];
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const actions = form.querySelector<HTMLElement>('[data-form-actions]')!;
+    const saved = readLocalJson<{ choices?: Record<string, unknown>; checked?: boolean } | null>(key, null);
+    cards.forEach((card) => {
+      const value = saved?.choices?.[card.name];
+      if (typeof value === 'string' && [...card.options].some((option) => option.value === value)) card.value = value;
+    });
+    const save = (checked: boolean) => writeLocalJson(key, {
+      choices: Object.fromEntries(cards.map((card) => [card.name, card.value])),
+      checked,
+    }).ok;
+    const grade = (checked: boolean) => {
+      let correct = 0;
+      cards.forEach((card) => {
+        const feedback = card.closest('.evidence-card')!.querySelector<HTMLElement>('[data-feedback]')!;
+        const right = card.value === card.dataset.answer;
+        if (right) correct += 1;
+        feedback.hidden = !checked;
+        feedback.dataset.correct = String(right);
+        feedback.querySelector<HTMLElement>('[data-result]')!.textContent = right
+          ? '归类正确。'
+          : `这一项属于「${[...card.options].find((option) => option.value === card.dataset.answer)?.textContent?.trim()}」。`;
+      });
+      return checked ? `本轮判断：${correct} / ${cards.length}。` : '';
+    };
+    actions.hidden = false;
+    if (saved?.checked === true && cards.every((card) => card.value)) status.textContent = grade(true);
+    form.addEventListener('change', () => {
+      grade(false);
+      status.textContent = save(false) ? '已保存到此浏览器。' : '浏览器未能保存；本页仍可检查答案。';
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      status.textContent = `${grade(true)}${save(true) ? '答题记录已保存。' : '浏览器未能保存本轮答题。'}`;
+    });
+    form.querySelector<HTMLButtonElement>('[data-start-over]')!.addEventListener('click', () => {
+      cards.forEach((card) => { card.value = ''; });
+      grade(false);
+      status.textContent = save(false) ? '已清空这组判断，可以重做。' : '本页判断已清空，浏览器未能保存。';
+      cards[0].focus();
+    });
+  });
+</script>
+
+<style>
+  .evidence-jump { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin-bottom: 2rem; }
+  .evidence-jump a { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .15rem .55rem; padding: .8rem 1rem; border: 1px solid #d6cbbd; border-radius: .45rem; color: #303932; text-decoration: none; background: #faf7ef; }
+  .evidence-jump a:hover { border-color: #9d4437; text-decoration: underline; }
+  .evidence-jump span { color: #9d382c; font-variant-numeric: tabular-nums; }
+  .evidence-jump small { grid-column: 2; color: #58574f; }
+  .evidence-station { margin-bottom: 2.5rem; scroll-margin-top: 7rem; border: 1px solid #d6cbbd; border-radius: .75rem; background: #fbf8f0; padding: clamp(.85rem, 3vw, 2rem); }
+  .evidence-station header { margin-bottom: 1rem; }
+  .evidence-station h2 { font-size: clamp(1.55rem, 3vw, 2.7rem); margin: .2rem 0 .5rem; }
+  .evidence-station header p:last-child, .evidence-note p, .evidence-form > p { line-height: 1.75; }
+  .evidence-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
+  .evidence-leaf { margin: 0; background: #eee5d5; border: 1px solid #d6c6b2; border-radius: .45rem; overflow: hidden; }
+  .leaf-toolbar { display: flex; flex-wrap: wrap; gap: .45rem 1rem; justify-content: space-between; align-items: center; padding: .65rem .85rem; color: #f9f1e3; background: #25342e; }
+  .leaf-toolbar button { color: #fff3e6; border-color: #a5aa9c; }
+  .leaf-viewport { --plate-height: 31rem; max-height: var(--plate-height); overflow: auto; background: #302d25; }
+  .leaf-sheet { margin-inline: auto; position: relative; width: min(100%, calc(var(--plate-height) * var(--ratio))); }
+  .leaf-sheet img { display: block; width: 100%; height: auto; }
+  .is-zoomed .leaf-sheet { width: max(150%, calc(var(--plate-height) * var(--ratio) * 1.45)); }
+  .evidence-station button { cursor: pointer; border: 1px solid #978978; background: transparent; border-radius: .35rem; padding: .4rem .65rem; font: inherit; line-height: 1.25; }
+  .evidence-station button:focus-visible, .evidence-jump a:focus-visible { outline: 2px solid #b9432d; outline-offset: 3px; }
+  .evidence-station .evidence-dot { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); min-width: 29px; min-height: 29px; padding: .15rem; border: 2px solid #fff8ed; border-radius: 50%; background: #233930; box-shadow: 0 1px 7px #1a1a1466; color: #fff; font-weight: 700; }
+  .evidence-station .evidence-dot[aria-pressed="true"] { background: #96372b; outline: 2px solid #96372b; outline-offset: 2px; }
+  .evidence-leaf figcaption { padding: .85rem; }
+  .spot-picker, .leaf-switch, .leaf-links, .evidence-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .leaf-switch { margin-bottom: .6rem; }
+  .spot-picker button[aria-pressed="true"], .leaf-switch button[aria-pressed="true"] { color: #fff8eb; background: #813426; border-color: #813426; }
+  .spot-reading { margin-top: .7rem; line-height: 1.63; }
+  .spot-reading p, .leaf-credit { margin: .35rem 0; }
+  .leaf-credit, .leaf-links { color: #524e45; font-size: .88rem; }
+  .evidence-desk { display: grid; gap: 1rem; }
+  .evidence-note { background: #f2eadc; border-inline-start: 3px solid #a04936; padding: .8rem 1rem; }
+  .evidence-note h3, .evidence-form h3 { margin: .1rem 0 .45rem; font-size: 1.23rem; }
+  .evidence-note p, .evidence-form > p { margin: .35rem 0 .65rem; }
+  .evidence-form { padding: .9rem 1rem; border: 1px solid #d6c6b2; border-radius: .45rem; }
+  .evidence-card { padding: .65rem 0; border-top: 1px solid #dbd0c0; }
+  .evidence-card label, .evidence-card select { display: block; }
+  .evidence-card select { color: #242a25; background: #fffdf8; border: 1px solid #93897b; border-radius: .3rem; padding: .4rem .55rem; font: inherit; width: 100%; margin-top: .4rem; }
+  .card-feedback { padding: .45rem .65rem; margin: .45rem 0 0; background: #f6e6dc; color: #5c2b22; }
+  .card-feedback[data-correct="true"] { background: #e4eee4; color: #244932; }
+  .evidence-actions { margin-top: .45rem; }
+  .evidence-actions button[type="submit"] { background: #25342e; border-color: #25342e; color: #fff8eb; }
+  .evidence-form .evidence-status { margin: .5rem 0 0; color: #454c42; font-size: .92rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 850px) {
+    .evidence-grid { grid-template-columns: 1fr; }
+    .leaf-viewport { --plate-height: 27rem; }
+  }
+  @media (max-width: 620px) {
+    .evidence-jump { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .evidence-jump a { padding: .55rem; }
+    .evidence-jump small { grid-column: 1 / -1; }
+    .leaf-viewport { --plate-height: 25rem; }
+  }
+</style>
