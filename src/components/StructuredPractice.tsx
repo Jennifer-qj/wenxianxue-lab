@@ -47,17 +47,21 @@ export default function StructuredPractice({ quizzes }: { quizzes: Quiz[] }) {
   const [selfDecisions, setSelfDecisions] = useState<Record<string, "pass" | "retry">>({});
   const [answerLevels, setAnswerLevels] = useState<Record<string, AnswerLevel>>({});
   const [restored,setRestored]=useState(false);
+  const [draftStatus, setDraftStatus] = useState("");
   const draftKey=`wxlab-practice-draft-${quizzes.map(q=>q.id).join('_')}`;
   useEffect(()=>{
-    const saved=readLocalJson<{responses?:Record<string,unknown>;checked?:Record<string,boolean>;results?:Record<string,boolean>}>(draftKey,{});
+    const saved=readLocalJson<{responses?:Record<string,unknown>;checked?:Record<string,boolean>;results?:Record<string,boolean>;index?:number;selfChecks?:Record<string,number[]>;selfDecisions?:Record<string,"pass"|"retry">}>(draftKey,{});
     if(saved&&typeof saved==='object'){
       if(saved.responses&&typeof saved.responses==='object')setResponses(saved.responses);
       if(saved.checked&&typeof saved.checked==='object')setChecked(saved.checked);
       if(saved.results&&typeof saved.results==='object')setResults(saved.results);
+      if(Number.isInteger(saved.index) && saved.index! >= 0 && saved.index! < quizzes.length) setIndex(saved.index!);
+      if(saved.selfChecks&&typeof saved.selfChecks==='object')setSelfChecks(saved.selfChecks);
+      if(saved.selfDecisions&&typeof saved.selfDecisions==='object')setSelfDecisions(saved.selfDecisions);
     }
     setRestored(true);
   },[draftKey]);
-  useEffect(()=>{if(restored)writeLocalJson(draftKey,{responses,checked,results});},[restored,draftKey,responses,checked,results]);
+  useEffect(()=>{if(restored){const result=writeLocalJson(draftKey,{responses,checked,results,index,selfChecks,selfDecisions});setDraftStatus(result.ok?'已自动保存，可在此浏览器继续本轮练习。':'未能保存，请检查浏览器存储空间。');}},[restored,draftKey,responses,checked,results,index,selfChecks,selfDecisions]);
   const quiz = quizzes[index];
   const response = responses[quiz.id];
   const isChecked = checked[quiz.id];
@@ -126,6 +130,7 @@ export default function StructuredPractice({ quizzes }: { quizzes: Quiz[] }) {
 
   return (
     <div className="structured-practice">
+      <p className="draft-status" role="status">{draftStatus || "本轮作答会自动保存在此浏览器。"}</p>
       <header>
         <div><small>第{quiz.chapter === 1 ? "一" : quiz.chapter === 2 ? "二" : quiz.chapter}章综合练习</small><strong>{completed}/{quizzes.length} 已完成 · {score} 得分</strong></div>
         <div className="practice-progress"><span style={{ width: `${(completed / quizzes.length) * 100}%` }} /></div>

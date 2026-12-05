@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { saveProgressEntry } from "../lib/progressArchive";
+import { useSavedState, oneOf, integerBetween } from "../lib/useSavedState";
 
 type BinId = "core" | "support" | "caution";
 type Stage = "intake" | "evidence" | "argument" | "report";
@@ -37,18 +38,18 @@ function save(score: number, total: number) {
 }
 
 export default function VersionDetective() {
-  const [stage, setStage] = useState<Stage>("intake");
-  const [hypothesis, setHypothesis] = useState<number | null>(null);
-  const [initialConfidence, setInitialConfidence] = useState(50);
-  const [revealedBatch, setRevealedBatch] = useState(1);
-  const [placed, setPlaced] = useState<Record<string, BinId>>({});
+  const [stage, setStage, draftStatus] = useSavedState<Stage>("wxlab-draft-version/stage", "intake", oneOf("intake", "evidence", "argument", "report"));
+  const [hypothesis, setHypothesis] = useSavedState<number | null>("wxlab-draft-version/hypothesis", null, oneOf(null, 0, 1, 2));
+  const [initialConfidence, setInitialConfidence] = useSavedState("wxlab-draft-version/initial", 50, integerBetween(20, 90));
+  const [revealedBatch, setRevealedBatch] = useSavedState("wxlab-draft-version/batch", 1, integerBetween(1, 3));
+  const [placed, setPlaced] = useSavedState<Record<string, BinId>>("wxlab-draft-version/placed", {});
   const [active, setActive] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
-  const [reason, setReason] = useState("");
-  const [verdict, setVerdict] = useState<number | null>(null);
-  const [finalConfidence, setFinalConfidence] = useState(60);
-  const [revisions, setRevisions] = useState(0);
-  const [finalized, setFinalized] = useState(false);
+  const [checked, setChecked] = useSavedState("wxlab-draft-version/checked", false);
+  const [reason, setReason] = useSavedState("wxlab-draft-version/reason", "");
+  const [verdict, setVerdict] = useSavedState<number | null>("wxlab-draft-version/verdict", null, oneOf(null, 0, 1, 2));
+  const [finalConfidence, setFinalConfidence] = useSavedState("wxlab-draft-version/final", 60, integerBetween(20, 90));
+  const [revisions, setRevisions] = useSavedState("wxlab-draft-version/revisions", 0, integerBetween(0, 100000));
+  const [finalized, setFinalized] = useSavedState("wxlab-draft-version/finalized", false);
 
   const visibleEvidence = evidence.filter((item) => item.batch <= revealedBatch);
   const correctEvidence = useMemo(() => evidence.filter((item) => placed[item.id] === item.bin).length, [placed]);
@@ -111,6 +112,7 @@ export default function VersionDetective() {
 
   return (
     <section className="detective evidence-desk">
+      <p className="draft-status" role="status">{draftStatus || "本案会自动保存，离开后可在同一浏览器接着做。"}</p>
       <header className="case-top"><div><p className="mini-label">CASE 001 · 单案推理轨迹</p><h2>无名刻本鉴定案</h2><small>教学虚构材料 · 预计 8 分钟</small></div><span className="case-number">{stage === "intake" ? "01" : stage === "evidence" ? "02" : stage === "argument" ? "03" : "04"}/04</span></header>
       <ol className="detective-trail" aria-label="研判阶段"><li className={stage === "intake" ? "active" : "done"}>先立假说</li><li className={stage === "evidence" ? "active" : ["argument", "report"].includes(stage) ? "done" : ""}>分批看证</li><li className={stage === "argument" ? "active" : stage === "report" ? "done" : ""}>写出理由</li><li className={stage === "report" ? "active" : ""}>形成报告</li></ol>
 

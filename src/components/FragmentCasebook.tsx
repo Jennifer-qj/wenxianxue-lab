@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import "./FragmentCasebook.css";
 import { saveProgressEntry } from "../lib/progressArchive";
+import { useSavedState, integerBetween } from "../lib/useSavedState";
 
 type Role = "" | "support" | "context" | "risk";
 type Strength = "" | "supported" | "plausible" | "unsupported";
@@ -27,14 +28,14 @@ const roleNames: Record<Exclude<Role, "">, string> = { support: "直接支持", 
 const strengthNames: Record<Exclude<Strength, "">, string> = { supported: "现有材料支持", plausible: "可以提出，但需补证", unsupported: "不能这样推出" };
 
 export default function FragmentCasebook() {
-  const [stage, setStage] = useState(0);
-  const [roles, setRoles] = useState<Record<string, Role>>({});
-  const [strengths, setStrengths] = useState<Record<string, Strength>>({});
-  const [identity, setIdentity] = useState("");
-  const [boundary, setBoundary] = useState("");
-  const [nextStep, setNextStep] = useState("");
-  const [confidence, setConfidence] = useState(55);
-  const [finished, setFinished] = useState(false);
+  const [stage, setStage, draftStatus] = useSavedState("wxlab-draft-fragment/stage", 0, integerBetween(0, 2));
+  const [roles, setRoles] = useSavedState<Record<string, Role>>("wxlab-draft-fragment/roles", {});
+  const [strengths, setStrengths] = useSavedState<Record<string, Strength>>("wxlab-draft-fragment/strengths", {});
+  const [identity, setIdentity] = useSavedState("wxlab-draft-fragment/identity", "");
+  const [boundary, setBoundary] = useSavedState("wxlab-draft-fragment/boundary", "");
+  const [nextStep, setNextStep] = useSavedState("wxlab-draft-fragment/next", "");
+  const [confidence, setConfidence] = useSavedState("wxlab-draft-fragment/confidence", 55, integerBetween(20, 90));
+  const [finished, setFinished] = useSavedState("wxlab-draft-fragment/finished", false);
   const [notice, setNotice] = useState("");
 
   const roleReady = evidence.every((item) => roles[item.id]);
@@ -89,6 +90,7 @@ export default function FragmentCasebook() {
   }
 
   return <div className="fragment-casebook">
+    <p className="draft-status" role="status">{draftStatus || "选择和归档意见会自动保存，下次可从当前步骤继续。"}</p>
     <div className="public-guide" style={{color:'#252925'}}><h3>这项练习要做什么？</h3><p>假设两馆各藏一片残卷。阅读下列八条观察，判断它是拼接证据、流传背景，还是容易误用的线索；再检查四项结论。完成后会逐项显示你的选择和参考解释，最后的文字记录用于整理思路。</p></div>
     <header className="fragment-casebook__head"><div><small>CROSS-CHAPTER CAPSTONE · 跨章综合调查</small><h3>两片分藏残卷，应该怎样进入同一份档案？</h3><p>这不是“猜它们是不是同一卷”。你要先区分证据角色，再控制命题强度，最后留下别人能够继续核查的归档意见。</p></div><aside><span>教学虚构案例</span><strong>DH-FRAG-01</strong><small>不对应任何真实馆藏写卷</small></aside></header>
     <nav className="casebook-stages" aria-label="调查阶段">{["证据分层", "命题校准", "归档意见"].map((label, index) => <button key={label} className={stage === index ? "active" : ""} disabled={index > stage || finished} onClick={() => setStage(index)}><span>0{index + 1}</span><strong>{label}</strong></button>)}</nav>

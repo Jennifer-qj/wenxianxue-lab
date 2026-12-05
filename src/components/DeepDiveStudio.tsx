@@ -19,15 +19,17 @@ export default function DeepDiveStudio({ study }: { study: DeepDive }) {
   const [conclusion, setConclusion] = useState("");
   const [gap, setGap] = useState("");
   const [view, setView] = useState<"evidence" | "workflow" | "deliverable">("evidence");
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const saved = readLocalJson<any>(storageKey, null);
     if (saved) { setSelected(saved.selected ?? []); setSteps(saved.steps ?? []); setNote(saved.note ?? ""); setConclusion(saved.conclusion ?? ""); setGap(saved.gap ?? ""); }
+    setLoaded(true);
   }, [storageKey]);
 
   useEffect(() => {
-    writeLocalJson(storageKey, { version: 2, selected, steps, note, conclusion, gap });
-  }, [selected, steps, note, conclusion, gap, storageKey]);
+    if (loaded) writeLocalJson(storageKey, { version: 2, selected, steps, note, conclusion, gap });
+  }, [selected, steps, note, conclusion, gap, storageKey, loaded]);
 
   const evidenceReady = selected.length >= Math.min(2, study.evidence.length);
   const total = study.workflow.length + 3;

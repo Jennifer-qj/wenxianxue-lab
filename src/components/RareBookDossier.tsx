@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSavedState, oneOf, integerBetween } from "../lib/useSavedState";
 import "./RareBookDossier.css";
 import { saveProgressEntry } from "../lib/progressArchive";
 
@@ -45,8 +45,17 @@ function saveProgress(score: number, total: number) {
 }
 
 export default function RareBookDossier({ baseUrl }: { baseUrl: string }) {
-  const [stageIndex, setStageIndex] = useState(0); const [roles, setRoles] = useState<Record<string, Role>>({}); const [conclusion, setConclusion] = useState<number | null>(null); const [results, setResults] = useState<StageResult[]>([]); const [checked, setChecked] = useState(false); const [verdict, setVerdict] = useState<number | null>(null); const [note, setNote] = useState(""); const [finished, setFinished] = useState(false); const [reason, setReason] = useState(""); const [confidence, setConfidence] = useState(50);
-  const stage = stages[stageIndex]; const stageScore = stage.evidence.filter((item) => roles[item.id] === item.role).length + (conclusion === stage.answer ? 1 : 0); const stageTotal = stage.evidence.length + 1;
+  const [stageIndex, setStageIndex] = useSavedState("wxlab-draft-dossier/stage",0,integerBetween(0,stages.length));
+  const [roles, setRoles] = useSavedState<Record<string, Role>>("wxlab-draft-dossier/roles",{});
+  const [conclusion, setConclusion] = useSavedState<number|null>("wxlab-draft-dossier/conclusion",null,oneOf(null,0,1,2));
+  const [results, setResults] = useSavedState<StageResult[]>("wxlab-draft-dossier/results",[],value=>Array.isArray(value)&&value.length<=stages.length&&value.every(item=>item&&typeof item.score==='number'&&typeof item.reason==='string'&&typeof item.calibration==='string'));
+  const [checked,setChecked] = useSavedState("wxlab-draft-dossier/checked",false);
+  const [verdict,setVerdict] = useSavedState<number|null>("wxlab-draft-dossier/verdict",null,oneOf(null,0,1,2));
+  const [note,setNote] = useSavedState("wxlab-draft-dossier/note","");
+  const [finished,setFinished] = useSavedState("wxlab-draft-dossier/finished",false);
+  const [reason,setReason] = useSavedState("wxlab-draft-dossier/reason","");
+  const [confidence,setConfidence] = useSavedState("wxlab-draft-dossier/confidence",50,integerBetween(0,100));
+  const stage = stages[stageIndex] ?? stages[stages.length-1]; const stageScore = stage.evidence.filter((item) => roles[item.id] === item.role).length + (conclusion === stage.answer ? 1 : 0); const stageTotal = stage.evidence.length + 1;
   const earned = results.reduce((sum, item) => sum + item.score, 0); const available = results.reduce((sum, item) => sum + item.total, 0); const finalScore = earned + (verdict === 1 ? 3 : 0); const finalTotal = available + 3;
   const reportLevel = finalScore / finalTotal >= .85 ? "谨慎而完整的鉴定意见" : finalScore / finalTotal >= .6 ? "方向合理，证据边界仍需加强" : "结论过强，需要回到材料";
   const roleComplete = Object.keys(roles).length === stage.evidence.length;

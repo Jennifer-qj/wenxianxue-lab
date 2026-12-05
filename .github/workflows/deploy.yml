@@ -35,6 +35,9 @@ jobs:
         run: pnpm validate
       - name: Build
         run: pnpm build
+        env:
+          PUBLIC_ARCHIVE_API_URL: ${{ vars.PUBLIC_ARCHIVE_API_URL }}
+          NODE_OPTIONS: --max-old-space-size=8192
       - name: Check generated links
         run: pnpm check:links
       - name: Run tests

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { LIBRARY_KEY, readLibrary } from "../lib/learningArchive";
-import { ARCHIVE_VERSION, applyLearningArchive, inspectLearningStorage, parseLearningArchive } from "../lib/archiveTransfer";
+import { ARCHIVE_VERSION, applyLearningArchive, collectLearningArchive, inspectLearningStorage, parseLearningArchive, isLearningKey } from "../lib/archiveTransfer";
 import { browserStorage, readLocalJson, removeLocalValue } from "../lib/localData";
 import LearningPortfolio from "./LearningPortfolio";
+import CloudArchivePanel from "./CloudArchivePanel";
 
 type ProgressItem = { completed: boolean; score: number; total: number; updatedAt: string; title?: string };
 type SavedProgress = Record<string, ProgressItem>;
@@ -107,13 +108,7 @@ export default function ProgressDashboard({ baseUrl }: { baseUrl: string }) {
   function exportArchive() {
     const storage = browserStorage();
     if (!storage) { setNotice("当前浏览器未开放本地存储，暂时没有可导出的学习档案。"); return; }
-    const deepdives: Record<string, unknown> = {};
-    for (let index = 0; index < storage.length; index += 1) {
-      const key = storage.key(index);
-      if (key?.startsWith("wenxianxue-deepdive-")) deepdives[key] = readLocalJson(key, {});
-    }
-    const chapterJourneys = readLocalJson<Record<string, unknown>>("wxlab-chapter-journeys-v1", {});
-    const payload = { version: ARCHIVE_VERSION, exportedAt: new Date().toISOString(), progress, wrongBook, deepdives, library: readLibrary(), chapterJourneys };
+    const payload = {...collectLearningArchive(storage), version: ARCHIVE_VERSION}; // includes chapterJourneys and unfinished drafts.
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = `wenxianxue-learning-${new Date().toISOString().slice(0, 10)}.json`; anchor.click(); URL.revokeObjectURL(url);
     setNotice("学习档案已经导出。文件只包含本地学习记录。 ");
@@ -174,10 +169,12 @@ export default function ProgressDashboard({ baseUrl }: { baseUrl: string }) {
     try {
       const { payload, migratedFrom } = parseLearningArchive(await file.text());
       const storage = browserStorage();
+      if (!window.confirm("导入会替换这台设备上的学习档案。是否已备份当前记录，并继续导入？")) return;
       if (!storage || !applyLearningArchive(payload, storage)) throw new Error("storage_failed");
       window.dispatchEvent(new CustomEvent("wxlab-library-updated"));
       window.dispatchEvent(new CustomEvent("wxlab-chapter-journey-updated"));
       window.dispatchEvent(new CustomEvent("wxlab-progress-updated"));
+      window.dispatchEvent(new CustomEvent("wxlab-archive-restored"));
       read();
       setNotice(migratedFrom ? `旧版学习档案（v${migratedFrom}）已安全迁移并导入。` : "学习档案导入成功，原有记录已完整替换。");
     } catch (error) {
@@ -192,10 +189,11 @@ export default function ProgressDashboard({ baseUrl }: { baseUrl: string }) {
     const storage = browserStorage();
     if (!storage) { setNotice("当前浏览器未开放本地存储，没有可清空的档案。"); return; }
     removeLocalValue("wxlab-progress"); removeLocalValue("wxlab-wrongbook");
-    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter((key): key is string => Boolean(key?.startsWith("wenxianxue-deepdive-")));
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter((key): key is string => Boolean(key && isLearningKey(key)));
     keys.forEach((key) => removeLocalValue(key));
     removeLocalValue(LIBRARY_KEY); window.dispatchEvent(new CustomEvent("wxlab-library-updated"));
     removeLocalValue("wxlab-chapter-journeys-v1"); window.dispatchEvent(new CustomEvent("wxlab-chapter-journey-updated"));
+    window.dispatchEvent(new CustomEvent("wxlab-archive-restored"));
     read(); setNotice("本地学习档案已清空。");
   }
 
@@ -220,12 +218,13 @@ export default function ProgressDashboard({ baseUrl }: { baseUrl: string }) {
       <p className="mastery-note">掌握度为本地学习指标：综合练习占 55%，深度研读占 25%，章节案例占 20%；未订正错题会适度扣分。它不是学术能力认证。</p>
     </section>
     <LearningPortfolio baseUrl={baseUrl} progress={progress} />
+    <CloudArchivePanel />
     <section className="wrongbook-panel">
       <header><div><p className="mini-label">Wrong book</p><h2>错题本</h2></div><strong>{wrongItems.length}</strong></header>
       {wrongItems.length ? wrongItems.slice(0, 8).map((item) => <article key={item.id}><div><small>第 {item.chapter} 章 · {item.type} · 错误 {item.attempts} 次 {dueItems.some((due) => due.id === item.id) ? "· 今日应复习" : "· 等待间隔复习"}</small><h3>{item.prompt}</h3><p>{item.explanation}</p></div><a href={`${baseUrl}chapters/ch${String(item.chapter).padStart(2, "0")}/#check`}>返回重做 →</a></article>) : <p className="wrong-empty">暂时没有错题。答错的结构化题目会自动进入这里；重新答对后自动移出。</p>}
     </section>
     <section className="archive-tools" id="archive">
-      <div><p className="mini-label">Portable archive</p><h2>带走你的学习记录</h2><p>统一备份进度、错题、研读勾选、章节复盘、札记、收藏和最近浏览；不包含账号或设备信息。</p></div>
+      <div><p className="mini-label">Portable archive</p><h2>带走你的学习记录</h2><p>备份进度、错题、研读勾选、章节复盘、札记、收藏、实验与反馈草稿、共校记录。换设备后导入即可继续；恢复码不包含在此文件中，请另行保存。</p></div>
       <div className={`storage-health ${storageHealth.status}`} role="status"><span aria-hidden="true">{storageHealth.status === "healthy" ? "✓" : storageHealth.status === "needs_attention" ? "!" : "·"}</span><p><strong>{storageHealth.status === "healthy" ? "本地档案状态正常" : storageHealth.status === "needs_attention" ? "发现损坏的本地记录" : storageHealth.status === "unavailable" ? "浏览器未开放本地存储" : "尚未形成本地档案"}</strong><small>{storageHealth.status === "healthy" ? `已检查核心记录，约 ${Math.max(1, Math.ceil(storageHealth.bytes / 1024))} KB；建议阶段性导出备份。` : storageHealth.status === "needs_attention" ? `${storageHealth.issues} 组记录无法解析；页面会跳过损坏部分，请先导出可用内容。` : storageHealth.status === "unavailable" ? "你仍可浏览与练习，但关闭页面后记录可能无法保留。" : "完成一次练习、收藏或札记后，这里会显示健康状态。"}</small></p></div>
       <div><button onClick={exportMarkdownReport}>生成活动报告 .md</button><button onClick={exportArchive}>备份数据 .json</button><button onClick={() => inputRef.current?.click()}>导入档案</button><button className="danger" onClick={clearArchive}>清空记录</button><input ref={inputRef} type="file" accept="application/json" hidden onChange={(event) => importArchive(event.target.files?.[0])} /></div>
       {notice && <p className="archive-notice" role="status">{notice}</p>}

@@ -49,7 +49,7 @@ export default function HomeResume({ baseUrl }: { baseUrl: string }) {
     <div className="home-resume__copy">
       <p className="eyebrow">LOCAL STUDY THREAD · 本地学习线索</p>
       <h2 id="home-resume-title">{hasArchive ? "从上次停下的地方继续" : "第一次来，可以先完成一小段"}</h2>
-      <p>{hasArchive ? `最近浏览：${targetTitle}。记录只保存在这台设备，不会上传。` : "先读第一章的一个学习单元，再完成一次证据判断；网站会从这里开始保留你的进度。"}</p>
+      <p>{hasArchive ? `最近浏览：${targetTitle}。记录默认保存在这台设备；可在学习进度页选择备份方式。` : "先读第一章的一个学习单元，再完成一次证据判断；网站会从这里开始保留你的进度。"}</p>
     </div>
     <dl aria-label="本地学习档案摘要">
       <div><dt>已完成</dt><dd>{state.completed}<small>/55 项</small></dd></div>

@@ -31,6 +31,7 @@ export function writeLocalJson(key: string, value: unknown, storage = browserSto
   if (!storage) return { ok: false, reason: "unavailable" };
   try {
     storage.setItem(key, JSON.stringify(value));
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("wxlab-storage-updated", { detail: { key } }));
     return { ok: true };
   } catch (error) {
     const name = error instanceof DOMException ? error.name : "";
@@ -42,6 +43,7 @@ export function removeLocalValue(key: string, storage = browserStorage()): Stora
   if (!storage) return { ok: false, reason: "unavailable" };
   try {
     storage.removeItem(key);
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("wxlab-storage-updated", { detail: { key } }));
     return { ok: true };
   } catch {
     return { ok: false, reason: "write_failed" };

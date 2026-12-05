@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyLearningArchive, inspectLearningStorage, parseLearningArchive } from "../src/lib/archiveTransfer";
+import { applyLearningArchive, collectLearningArchive, inspectLearningStorage, parseLearningArchive } from "../src/lib/archiveTransfer";
 import { readLocalJson, updateLocalRecord, writeLocalJson, type StorageLike } from "../src/lib/localData";
 import { readProgressRecord, saveProgressEntry } from "../src/lib/progressArchive";
 
@@ -36,7 +36,7 @@ describe("本地学习档案", () => {
     });
     const result = parseLearningArchive(source);
     expect(result.migratedFrom).toBe(2);
-    expect(result.payload.version).toBe(4);
+    expect(result.payload.version).toBe(5);
     expect(result.payload.chapterJourneys).toEqual({});
     expect(result.payload.deepdives.unrelated).toBeUndefined();
   });
@@ -66,5 +66,20 @@ describe("本地学习档案", () => {
     const source = readProgressRecord.toString() + saveProgressEntry.toString();
     expect(source).toContain("readLocalJson");
     expect(source).toContain("updateLocalRecord");
+  });
+  it("备份草稿及共校记录，但绝不导出云端恢复码或无关网站数据", () => {
+    const storage = new MemoryStorage();
+    storage.data.set("wxlab-draft-version/reason", JSON.stringify("证据还不充分"));
+    storage.data.set("wxlab-paper-review-ch02-v1", JSON.stringify({ note: "待查" }));
+    storage.data.set("wxlab-cloud-credentials", JSON.stringify({ secret: "do-not-export" }));
+    storage.data.set("other-app", JSON.stringify("unrelated"));
+    const payload = collectLearningArchive(storage);
+    expect(payload.drafts["wxlab-draft-version/reason"]).toBe("证据还不充分");
+    expect(payload.paperReviews["wxlab-paper-review-ch02-v1"]).toEqual({note: "待查"});
+    expect(JSON.stringify(payload)).not.toContain("do-not-export");
+    expect(JSON.stringify(payload)).not.toContain("unrelated");
+    const other = new MemoryStorage();
+    expect(applyLearningArchive(payload, other)).toBe(true);
+    expect(other.getItem("wxlab-draft-version/reason")).toBe(JSON.stringify("证据还不充分"));
   });
 });

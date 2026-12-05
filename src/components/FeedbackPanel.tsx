@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./FeedbackPanel.css";
+import { useSavedState, oneOf } from "../lib/useSavedState";
 
 type Kind = "content" | "source" | "quiz" | "feature" | "bug" | "review";
 type UnitContext = { id: string; reviewStatus: string; contentKind: string };
@@ -23,9 +24,10 @@ const evidencePrompts: Record<Kind, string[]> = {
 
 export default function FeedbackPanel({ baseUrl, title }: { baseUrl: string; title: string }) {
   const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState<Kind>("content");
+  const draftPage = typeof window === "undefined" ? "" : window.location.pathname;
+  const [kind, setKind] = useSavedState<Kind>(`wxlab-draft-feedback-${draftPage}/kind`, "content", oneOf("content", "source", "quiz", "feature", "bug", "review"));
   const [copied, setCopied] = useState(false);
-  const [note, setNote] = useState("");
+  const [note, setNote, draftStatus] = useSavedState(`wxlab-draft-feedback-${draftPage}/note`, "");
   const [selection, setSelection] = useState("");
   const [unitContext, setUnitContext] = useState<UnitContext | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -131,7 +133,7 @@ export default function FeedbackPanel({ baseUrl, title }: { baseUrl: string; tit
           <div><p>COMMUNITY REVIEW</p><h2 id="feedback-title">你发现了什么？</h2></div>
           <button ref={closeRef} onClick={close} aria-label="关闭反馈面板">×</button>
         </header>
-        <p id="feedback-description" className="feedback-lead">选择反馈类型。系统会复制当前页面信息，并打开公开的 GitHub 处理单；网站本身不建立用户账号。</p>
+        <p id="feedback-description" className="feedback-lead">问题说明会自动保存为私人草稿；关闭面板不会丢失。只有主动提交到 GitHub 后，反馈才会公开。</p>
         <div className="feedback-kinds">
           {options.map((item) => <button key={item.id} aria-pressed={kind === item.id} className={kind === item.id ? "active" : ""} onClick={() => { setKind(item.id); setCopied(false); }}>
             <strong>{item.label}</strong><span>{item.description}</span>
@@ -141,7 +143,8 @@ export default function FeedbackPanel({ baseUrl, title }: { baseUrl: string; tit
         {unitContext && <p className="feedback-unit" role="status"><b>已定位到学习单元 {unitContext.id}</b><span>提交时会附带审核状态与内容类型，便于作者直接找到待改条目。</span></p>}
         {selection && <blockquote className="feedback-selection"><small>已捕捉你在页面中选中的文字</small><p>{selection}</p><button onClick={() => setSelection("")}>不附带这段选文</button></blockquote>}
         <div className="feedback-evidence"><small>这类反馈最好包含</small><ul>{evidencePrompts[kind].map((item) => <li key={item}>{item}</li>)}</ul></div>
-        <label className="feedback-note"><span>先记一句问题说明 <small>可选，会和页面信息一起复制</small></span><textarea value={note} onChange={(event) => { setNote(event.target.value); setCopied(false); }} placeholder="例如：这里把一条局部证据写成了整部书的结论……" /></label>
+        <label className="feedback-note"><span>先记一句问题说明 <small>可选，会和页面信息一起复制</small></span><textarea maxLength={6000} value={note} onChange={(event) => { setNote(event.target.value); setCopied(false); }} placeholder="例如：这里把一条局部证据写成了整部书的结论……" /></label>
+        {draftStatus && <p className="draft-status" role="status">{draftStatus}</p>}
         <footer>
           <a href={`${baseUrl}contribute/`}>先阅读共校规则</a>
           <div className="feedback-actions"><button className="button secondary" onClick={downloadPacket}>下载证据包 ↓</button><button className="button" onClick={continueToGitHub}>{copied ? "信息已复制，GitHub 已打开" : "复制证据包并提交"} <span>↗</span></button></div>

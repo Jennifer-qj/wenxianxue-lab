@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import "./TextualCriticismStudio.css";
 import { saveProgressEntry } from "../lib/progressArchive";
+import { useSavedState, oneOf, integerBetween } from "../lib/useSavedState";
 
 type Role = "base" | "variant" | "limit";
 type Edge = { from: string; to: string };
@@ -18,10 +19,10 @@ const witnesses = [
 const roleLabels: Record<Role, string> = { base: "支持保留底文", variant: "支持记录异文", limit: "限制结论强度" };
 
 function CollationDesk() {
-  const [roles, setRoles] = useState<Record<string, Role>>({});
-  const [decision, setDecision] = useState<"retain" | "change" | "suspend" | "">("");
-  const [note, setNote] = useState("");
-  const [checked, setChecked] = useState(false);
+  const [roles, setRoles] = useSavedState<Record<string, Role>>("wxlab-draft-collation/roles", {});
+  const [decision, setDecision] = useSavedState<"retain" | "change" | "suspend" | "">("wxlab-draft-collation/decision", "", oneOf("", "retain", "change", "suspend"));
+  const [note, setNote] = useSavedState("wxlab-draft-collation/note", "");
+  const [checked, setChecked] = useSavedState("wxlab-draft-collation/checked", false);
   const roleScore = witnesses.filter((item) => roles[item.id] === item.expected).length;
   const score = roleScore + (decision === "suspend" ? 1 : 0) + (note.trim().length >= 30 ? 1 : 0);
   const ready = Object.keys(roles).length === witnesses.length && Boolean(decision) && note.trim().length >= 30;
@@ -63,11 +64,11 @@ const clues = [
 ];
 
 function StemmaLab() {
-  const [edges, setEdges] = useState<Edge[]>([]);
+  const [edges, setEdges] = useSavedState<Edge[]>("wxlab-draft-stemma/edges", [], value => Array.isArray(value) && value.length<=20 && value.every(edge=>edge && nodes.some(n=>n.id===edge.from) && nodes.some(n=>n.id===edge.to)));
   const [parent, setParent] = useState<string | null>(null);
-  const [reason, setReason] = useState("");
-  const [confidence, setConfidence] = useState(50);
-  const [checked, setChecked] = useState(false);
+  const [reason, setReason] = useSavedState("wxlab-draft-stemma/reason", "");
+  const [confidence, setConfidence] = useSavedState("wxlab-draft-stemma/confidence", 50, integerBetween(0, 100));
+  const [checked, setChecked] = useSavedState("wxlab-draft-stemma/checked", false);
   const byId = useMemo(() => new Map(nodes.map((node) => [node.id, node])), []);
   const edgeKeys = edges.map((edge) => `${edge.from}>${edge.to}`);
   const edgeScore = expectedEdges.filter((edge) => edgeKeys.includes(edge)).length;

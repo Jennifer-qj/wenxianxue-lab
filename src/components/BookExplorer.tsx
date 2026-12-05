@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSavedState, integerBetween, oneOf } from '../lib/useSavedState';
 import { saveProgressEntry } from '../lib/progressArchive';
 import './BookExplorer.css';
 
@@ -20,7 +20,10 @@ const checks = [
 ];
 
 export default function BookExplorer(){
- const [part,setPart]=useState(1),[mode,setMode]=useState('version'),[answers,setAnswers]=useState<Record<number,number>>({}),[submitted,setSubmitted]=useState(false);
+ const [part,setPart]=useSavedState('wxlab-draft-book/part',1,integerBetween(0,parts.length-1));
+ const [mode,setMode]=useSavedState('wxlab-draft-book/mode','version',oneOf('version','catalog','collation'));
+ const [answers,setAnswers]=useSavedState<Record<number,number>>('wxlab-draft-book/answers',{});
+ const [submitted,setSubmitted]=useSavedState('wxlab-draft-book/submitted',false);
  const score=checks.filter((q,i)=>answers[i]===q.answer).length;
  return <div className="book-explorer">
  <nav aria-label="选择学习主题">{[['version','版本：看懂一叶书'],['catalog','目录：认识一部书'],['collation','校勘：比较两个本子']].map(([id,label])=><button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{label}</button>)}</nav>

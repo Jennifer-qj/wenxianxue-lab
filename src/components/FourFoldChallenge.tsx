@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { saveProgressEntry } from "../lib/progressArchive";
+import { useSavedState, oneOf, integerBetween } from "../lib/useSavedState";
 
 type Category = "经" | "史" | "子" | "集";
 type Stage = "frame" | "shelf" | "boundary" | "report";
@@ -32,14 +33,14 @@ function save(score: number) {
 }
 
 export default function FourFoldChallenge() {
-  const [stage, setStage] = useState<Stage>("frame");
-  const [frame, setFrame] = useState<"modern" | "traditional" | null>(null);
-  const [placed, setPlaced] = useState<Record<string, Category>>({});
+  const [stage, setStage, draftStatus] = useSavedState<Stage>("wxlab-draft-fourfold/stage", "frame", oneOf("frame", "shelf", "boundary", "report"));
+  const [frame, setFrame] = useSavedState<"modern" | "traditional" | null>("wxlab-draft-fourfold/frame", null, oneOf(null, "modern", "traditional"));
+  const [placed, setPlaced] = useSavedState<Record<string, Category>>("wxlab-draft-fourfold/placed", {});
   const [active, setActive] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
-  const [boundary, setBoundary] = useState<number | null>(null);
-  const [note, setNote] = useState("");
-  const [revisions, setRevisions] = useState(0);
+  const [checked, setChecked] = useSavedState("wxlab-draft-fourfold/checked", false);
+  const [boundary, setBoundary] = useSavedState<number | null>("wxlab-draft-fourfold/boundary", null, oneOf(null, 0, 1, 2));
+  const [note, setNote] = useSavedState("wxlab-draft-fourfold/note", "");
+  const [revisions, setRevisions] = useSavedState("wxlab-draft-fourfold/revisions", 0, integerBetween(0, 100000));
   const score = useMemo(() => books.filter((item) => placed[item.id] === item.answer).length, [placed]);
   const totalScore = score + (boundary === 1 ? 1 : 0);
 
@@ -98,6 +99,7 @@ export default function FourFoldChallenge() {
 
   return (
     <div className="fourfold-game fourfold-shelves">
+      <p className="draft-status" role="status">{draftStatus || "归架位置和说明会自动保存，可下次继续。"}</p>
       <header className="catalog-case-head"><div><small>CATALOG CASE 01</small><strong>八部书的归架工作单</strong></div><span>{stage === "frame" ? "01" : stage === "shelf" ? "02" : stage === "boundary" ? "03" : "04"}/04</span></header>
       <ol className="catalog-trail" aria-label="目录判断阶段"><li className={stage === "frame" ? "active" : "done"}>确定框架</li><li className={stage === "shelf" ? "active" : ["boundary", "report"].includes(stage) ? "done" : ""}>批量归架</li><li className={stage === "boundary" ? "active" : stage === "report" ? "done" : ""}>解释边界</li><li className={stage === "report" ? "active" : ""}>形成记录</li></ol>
 

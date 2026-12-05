@@ -1,0 +1,22 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "wenxianxue-learning-records",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "ratelimits": [
+    {"name": "ARCHIVE_LIMIT", "namespace_id": "2026120501", "simple": {"limit": 30, "period": 60}},
+    {"name": "CREATE_LIMIT", "namespace_id": "2026120502", "simple": {"limit": 20, "period": 60}}
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://jennifer-qj.github.io,http://127.0.0.1:4321,http://localhost:4321,http://127.0.0.1:4325",
+    "STATS_STARTED": "2026-12-05"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "wenxianxue-learning-records",
+    "database_id": "16b4d3ea-cae5-4cb1-91ba-21e2e2d36ee0",
+    "migrations_dir": "migrations"
+  }]
+}

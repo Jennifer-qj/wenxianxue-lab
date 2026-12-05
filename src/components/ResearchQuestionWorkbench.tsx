@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useSavedState, integerBetween } from "../lib/useSavedState";
 import "./ResearchQuestionWorkbench.css";
 import { saveProgressEntry } from "../lib/progressArchive";
 
@@ -29,9 +30,9 @@ function saveProgress(lensCount: number, strengthIndex: number) {
 }
 
 export default function ResearchQuestionWorkbench() {
-  const [selected, setSelected] = useState<LensId[]>(["content"]);
-  const [strengthIndex, setStrengthIndex] = useState(2);
-  const [submitted, setSubmitted] = useState(false);
+  const [selected, setSelected] = useSavedState<LensId[]>("wxlab-draft-research/lenses",["content"]);
+  const [strengthIndex, setStrengthIndex] = useSavedState("wxlab-draft-research/strength",2,integerBetween(0,3));
+  const [submitted, setSubmitted] = useSavedState("wxlab-draft-research/submitted",false);
 
   const selectedLenses = useMemo(() => lenses.filter((lens) => selected.includes(lens.id)), [selected]);
   const question = useMemo(() => {

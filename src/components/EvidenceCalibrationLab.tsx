@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useSavedState, integerBetween } from "../lib/useSavedState";
 import "./EvidenceCalibrationLab.css";
 import { saveProgressEntry } from "../lib/progressArchive";
 
@@ -53,11 +54,11 @@ function save(score: number, total: number) {
 }
 
 export default function EvidenceCalibrationLab() {
-  const [caseIndex, setCaseIndex] = useState(0);
-  const [weights, setWeights] = useState<Record<string, number>>({});
-  const [claim, setClaim] = useState("");
-  const [limit, setLimit] = useState(false);
-  const [revealed, setRevealed] = useState(false);
+  const [caseIndex, setCaseIndex] = useSavedState("wxlab-draft-calibration/case",0,integerBetween(0,dossiers.length-1));
+  const [weights, setWeights] = useSavedState<Record<string, number>>("wxlab-draft-calibration/weights",{});
+  const [claim, setClaim] = useSavedState("wxlab-draft-calibration/claim","");
+  const [limit, setLimit] = useSavedState("wxlab-draft-calibration/limit",false);
+  const [revealed, setRevealed] = useSavedState("wxlab-draft-calibration/revealed",false);
   const dossier = dossiers[caseIndex];
   const values = dossier.evidence.map((item) => weights[item.id] ?? 50);
   const calibrated = useMemo(() => dossier.evidence.filter((item, index) => Math.abs(values[index] - item.anchor) <= 20).length, [dossier, values]);

@@ -1,8 +1,9 @@
-import { useMemo,useState } from 'react';
+import { useMemo } from 'react';
+import {useSavedState} from '../lib/useSavedState';
 import StructuredPractice, {type Quiz} from './StructuredPractice';
 const types:Record<string,string>={single_choice:'单选',multiple_choice:'多选',true_false:'判断',fill_blank:'填空',matching:'配对',ordering:'排序',classification:'归类',evidence:'证据判断',short_answer:'简答'};
 export default function PracticeLibrary({quizzes}:{quizzes:Quiz[]}){
- const [chapter,setChapter]=useState('all'),[type,setType]=useState('all'),[query,setQuery]=useState(''),[started,setStarted]=useState(false);
+ const [chapter,setChapter]=useSavedState('wxlab-draft-practice/chapter','all'),[type,setType]=useSavedState('wxlab-draft-practice/type','all'),[query,setQuery]=useSavedState('wxlab-draft-practice/query',''),[started,setStarted]=useSavedState('wxlab-draft-practice/started',false);
  const filtered=useMemo(()=>quizzes.filter(q=>(chapter==='all'||q.chapter===Number(chapter))&&(type==='all'||q.type===type)&&(!query.trim()||q.prompt.includes(query.trim()))),[quizzes,chapter,type,query]);
  const countType=(t:string)=>quizzes.filter(q=>(chapter==='all'||q.chapter===Number(chapter))&&(t==='all'||q.type===t)).length;
  function reset(){setChapter('all');setType('all');setQuery('');setStarted(false);}

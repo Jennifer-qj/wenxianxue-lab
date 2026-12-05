@@ -8,14 +8,14 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   <header class="page-hero container">
     <p class="eyebrow">Your learning archive · Your portfolio</p>
     <h1 class="display-title">让学习记录逐渐成为<em>个人成果</em></h1>
-    <p>不需要注册或登录。这里把实验、测验、章节任务与复盘收束成一份只属于当前浏览器的学习档案和阶段成果册。</p>
+    <p>不用注册即可保存实验、测验、章节任务和札记。记录默认留在当前浏览器，也可选择加密云备份，用私人恢复码在其他设备继续。</p>
     <nav class="page-shortcuts" aria-label="学习档案页快捷入口"><a href="#portfolio">查看十四章成果册</a><a href="#archive">备份或导出档案</a></nav>
   </header>
   <section class="container dashboard-area">
     <ProgressDashboard baseUrl={base} client:load />
     <div class="privacy-note">
-      <strong>为什么不做账号？</strong>
-      <p>这个项目是一座学习型网站，而不是用户平台。取消账号系统可以减少隐私负担、维护成本和安全风险，也更适合 GitHub Pages。</p>
+      <strong>记录怎样保留？</strong>
+      <p>同一浏览器自动保存；换设备可以导入备份文件，或使用云档案恢复码。清理浏览器数据前请备份。恢复码不是邮箱账号，遗失后无法通过邮箱找回。</p>
       <a class="button secondary" href={`${base}lab/`}>前往互动实验室 →</a>
     </div>
   </section>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import "./SkillArcade.css";
 import { saveProgressEntry } from "../lib/progressArchive";
+import { useSavedState, integerBetween } from "../lib/useSavedState";
 
 function save(id: string, score: number, total: number, note = "") {
   saveProgressEntry(id, { completed: true, score, total, note });
@@ -9,10 +10,10 @@ function save(id: string, score: number, total: number, note = "") {
 type SequenceItem = { id: string; title: string; detail: string };
 
 function ArcadeReflection({ id, title, score, total, prompt, limitationPrompt }: { id: string; title: string; score: number; total: number; prompt: string; limitationPrompt: string }) {
-  const [reason, setReason] = useState("");
-  const [limitation, setLimitation] = useState("");
-  const [confidence, setConfidence] = useState(3);
-  const [archived, setArchived] = useState(false);
+  const [reason, setReason] = useSavedState(`wxlab-draft-${id}/reason`, "");
+  const [limitation, setLimitation] = useSavedState(`wxlab-draft-${id}/limitation`, "");
+  const [confidence, setConfidence] = useSavedState(`wxlab-draft-${id}/confidence`, 3, integerBetween(1, 5));
+  const [archived, setArchived] = useSavedState(`wxlab-draft-${id}/archived`, false);
   const [message, setMessage] = useState("");
   const ready = reason.trim().length >= 18 && limitation.trim().length >= 12;
   const report = `## ${title} · 学习记录\n\n- 操作得分：${score}/${total}\n- 当前把握：${confidence}/5\n- 我的解释：${reason.trim()}\n- 适用边界：${limitation.trim()}\n\n> 得分只反映本轮操作结果，不代表学术判断已经获得唯一答案。`;
@@ -27,9 +28,9 @@ function ArcadeReflection({ id, title, score, total, prompt, limitationPrompt }:
 
 function SequenceBoard({ id, title, items, shuffled, note, reflectionPrompt, limitationPrompt }: { id: string; title: string; items: SequenceItem[]; shuffled: string[]; note: string; reflectionPrompt: string; limitationPrompt: string }) {
   const byId = new Map(items.map((item) => [item.id, item]));
-  const [order, setOrder] = useState(shuffled);
+  const [order, setOrder] = useSavedState(`wxlab-draft-${id}/order`, shuffled, value => Array.isArray(value) && value.length === items.length && new Set(value).size === items.length && value.every(item => typeof item === "string" && byId.has(item)));
   const [dragging, setDragging] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useSavedState(`wxlab-draft-${id}/checked`, false);
   const score = order.filter((item, index) => item === items[index].id).length;
 
   function move(source: string, target: string) {
@@ -70,9 +71,9 @@ type SortCard = { id: string; title: string; detail: string; answer: string; rea
 type SortBin = { id: string; title: string; hint: string };
 
 function BatchSorter({ id, title, cards, bins, mode, conclusion, reflectionPrompt, limitationPrompt }: { id: string; title: string; cards: SortCard[]; bins: SortBin[]; mode: string; conclusion: string; reflectionPrompt: string; limitationPrompt: string }) {
-  const [placed, setPlaced] = useState<Record<string, string>>({});
+  const [placed, setPlaced] = useSavedState<Record<string, string>>(`wxlab-draft-${id}/placed`, {});
   const [active, setActive] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useSavedState(`wxlab-draft-${id}/checked`, false);
   const score = useMemo(() => cards.filter((card) => placed[card.id] === card.answer).length, [cards, placed]);
 
   function move(cardId: string, binId?: string) {

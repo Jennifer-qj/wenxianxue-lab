@@ -90,6 +90,10 @@ const structuredData = {
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content="文献学实验室：边读、边辨、边连接" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script>
+      import { startCloudAutoSync } from "../lib/cloudArchive";
+      startCloudAutoSync();
+    </script>
     <title>{fullTitle}</title>
   </head>
   <body>
@@ -117,6 +121,7 @@ const structuredData = {
               <a href={`${base}booklab/`}><span>古籍图解</span><small>版本、目录、校勘与观察自测</small></a>
               <a href={`${base}practice/`}><span>练习题库</span><small>按章节、题型选题并查看解析</small></a>
               <a href={`${base}notebook/`} aria-current={isCurrentPath("notebook/") ? "page" : undefined}><span>札记</span><small>收藏、批注与最近浏览</small></a>
+              <a href={`${base}progress/#cloud-archive`}><span>我的学习档案</span><small>免注册保存、云备份与换设备恢复</small></a>
               <a href={`${base}tour/`} aria-current={isCurrentPath("tour/") ? "page" : undefined}><span>十分钟导览</span><small>亲手走完一次学习闭环</small></a>
               <a href={`${base}guide/`} aria-current={isCurrentPath("guide/") ? "page" : undefined}><span>使用指南</span><small>第一次来，从这里开始</small></a>
               <a href={`${base}about/`} aria-current={isCurrentPath("about/") ? "page" : undefined}><span>关于项目</span><small>方法、版权与作者说明</small></a>
